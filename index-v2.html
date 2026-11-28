@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MasterLeague • 2026 / 27</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-soft: #eef2f8;
+      --navy: #0e2240;
+      --navy-2: #173663;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+      --shadow: 0 6px 20px rgba(14, 34, 64, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .greeting {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Drawer / Side Menu */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(320px, 85vw);
+      background: var(--surface);
+      height: 100%;
+      padding: 20px 16px;
+      overflow-y: auto;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Gameweek Hero Card */
+    .gw-card {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(14, 34, 64, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .gw-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gw-pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .market-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .market-open {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .market-locked {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .gw-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .gw-deadline {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 14px;
+    }
+
+    .gw-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .countdown-box {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .gw-arrows {
+      display: flex;
+      gap: 6px;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 2x2 Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Pitch */
+    .pitch-box {
+      background: linear-gradient(180deg, #15803d 0%, #166534 55%, #14532d 100%);
+      border-radius: 16px;
+      padding: 12px 8px;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      margin-bottom: 12px;
+    }
+
+    .pitch-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pitch-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slot-chip {
+      width: 78px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 6px 5px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .slot-chip.empty {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px dashed rgba(255, 255, 255, 0.6);
+      box-shadow: none;
+    }
+
+    .slot-chip.captain {
+      outline: 2px solid var(--gold);
+    }
+
+    .cap-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      background: var(--gold);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .slot-name {
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-meta {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .slot-chip.empty .slot-meta {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Filters & Player List */
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .club-crest {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .p-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .p-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .p-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .p-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .p-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-outline {
+      background: var(--surface-soft);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Standings Table */
+    .stand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .stand-row.me {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 10px;
+      z-index: 40;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--navy);
+      font-weight: 800;
+      background: var(--surface-soft);
+    }
+
+    .nav-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 80;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div>
+        <div class="brand-sub" id="brandSub">MASTERLEAGUE • 2026 / 27</div>
+        <h1 class="greeting" id="greetingTitle">مرحباً يا لاعب</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="langToggle" type="button">EN</button>
+        <button class="icon-btn" id="notifBtn" type="button" title="تنبيهات الجولة">🔔</button>
+        <button class="icon-btn" id="menuBtn" type="button" title="القائمة">☰</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home">
+      <div class="gw-card">
+        <div class="gw-top">
+          <span class="gw-pill" id="gwLiveTag">الجولة الحالية</span>
+          <span class="market-badge market-open" id="marketBadge">السوق مفتوح</span>
+        </div>
+        <h2 class="gw-title" id="gwCardTitle">مباريات الأسبوع 1</h2>
+        <div class="gw-deadline" id="gwDeadlineText">الموعد النهائي: السبت، الساعة 14:30</div>
+        <div class="gw-bottom">
+          <div class="countdown-box" id="countdownBox">⏳ جاري حساب الوقت المتبقي...</div>
+          <div class="gw-arrows">
+            <button class="arrow-btn" id="prevGwBtn" type="button">‹</button>
+            <button class="arrow-btn" id="nextGwBtn" type="button">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label" id="lblTotalPts">النقاط الإجمالية</span>
+            <span class="stat-icon">🏆</span>
+          </div>
+          <div class="stat-value" id="statTotalPts">0</div>
+          <div class="stat-sub" id="statOverallRank">المرتبة: —</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label" id="lblGwPts">نقاط الجولة</span>
+            <span class="stat-icon">⚡</span>
+          </div>
+          <div class="stat-value" id="statGwPts">0</div>
+          <div class="stat-sub" id="statGwAvg">متوسط الجولة: 0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label" id="lblTeamVal">قيمة الفريق</span>
+            <span class="stat-icon">💎</span>
+          </div>
+          <div class="stat-value" id="statSquadCost">0.0m</div>
+          <div class="stat-sub" id="statBank">في البنك: 100.0m</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-head">
+            <span class="stat-label" id="lblLeagueRank">ترتيب الدوري</span>
+            <span class="stat-icon">🥇</span>
+          </div>
+          <div class="stat-value" id="statLeaguePos">—</div>
+          <div class="stat-sub" id="statGapTop">فارق الصدارة: —</div>
+        </div>
+      </div>
+
+      <div class="card" id="authQuickCard">
+        <h3 class="card-title" id="authCardTitle">الحساب والدخول</h3>
+        <div id="loggedOutBox">
+          <div style="display:grid; gap:8px;">
+            <input id="authTeamName" type="text" placeholder="اسم فريقك في الفانتازي (مثال: Red Devils)" />
+            <input id="authEmail" type="email" placeholder="البريد الإلكتروني" />
+            <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" />
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="btn btn-primary" id="loginBtn" type="button">تسجيل الدخول</button>
+              <button class="btn btn-accent" id="registerBtn" type="button">إنشاء حساب</button>
+            </div>
+          </div>
+        </div>
+        <div id="loggedInBox" class="hidden">
+          <p style="margin:0 0 10px; font-size:13px; font-weight:700;" id="userSessionInfo"></p>
+          <button class="btn btn-danger btn-full" id="logoutBtn" type="button">تسجيل الخروج</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MY TEAM -->
+    <section id="tab-team" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="teamBuilderTitle">تشكيلتي (0 / 15)</span>
+          <span id="budgetPill" style="font-size:12px; color:var(--accent);">المتبقي: 100.0m</span>
+        </div>
+
+        <div class="pitch-box" id="pitchContainer"></div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button class="btn btn-outline" style="flex:1;" id="autoPickBtn" type="button">اختيار تلقائي</button>
+          <button class="btn btn-danger" id="clearSquadBtn" type="button">تفريغ</button>
+          <button class="btn btn-accent" style="flex:1;" id="saveSquadBtn" type="button">حفظ التشكيلة</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted); font-weight:700;" id="squadRuleHint">
+          الحد: 2 حراس، 5 دفاع، 5 وسط، 3 هجوم • بحد أقصى 3 لاعبين من نفس النادي • اضغط على لاعب في الملعب لتعيينه كابتناً (×2).
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">سوق لاعبي موسم 2026–27</h3>
+        <div class="filters">
+          <select id="teamClubFilter"><option value="ALL">كل الأندية (20)</option></select>
+          <select id="teamPosFilter">
+            <option value="ALL">كل المراكز</option>
+            <option value="GK">حارس (GK)</option>
+            <option value="DEF">دفاع (DEF)</option>
+            <option value="MID">وسط (MID)</option>
+            <option value="FWD">هجوم (FWD)</option>
+          </select>
+        </div>
+        <input id="teamSearchInput" type="text" placeholder="ابحث باسم اللاعب أو رقم القميص..." style="margin-bottom:10px;" />
+        <div id="marketPlayersList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATS (ALL 20 CLUBS & PLAYERS) -->
+    <section id="tab-stats" class="hidden">
+      <div class="card">
+        <h3 class="card-title">قائمة الأندية الـ 20 ولاعبو موسم 2026–27</h3>
+        <div class="filters">
+          <select id="statsClubFilter"><option value="ALL">كل الأندية (20)</option></select>
+          <select id="statsPosFilter">
+            <option value="ALL">كل المراكز</option>
+            <option value="GK">GK</option>
+            <option value="DEF">DEF</option>
+            <option value="MID">MID</option>
+            <option value="FWD">FWD</option>
+          </select>
+        </div>
+        <input id="statsSearchInput" type="text" placeholder="ابحث عن لاعب أو نادٍ أو رقم قميص..." style="margin-bottom:10px;" />
+        <div id="statsPlayersList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STANDINGS -->
+    <section id="tab-standings" class="hidden">
+      <div class="card">
+        <h3 class="card-title">
+          <span>الترتيب العام للدوري</span>
+          <span id="participantsCount" style="font-size:12px; color:var(--muted);">0 لاعب</span>
+        </h3>
+        <div id="standingsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ADMIN (ONLY FOR shmf04842@gmail.com) -->
+    <section id="tab-admin" class="hidden">
+      <div class="card">
+        <h3 class="card-title">لوحة المشرف • إدارة الجولة والسوق</h3>
+        <div style="display:grid; gap:10px;">
+          <div>
+            <label style="font-size:12px; font-weight:700;">رقم الجولة الحالية (1 - 38)</label>
+            <input id="adminGwInput" type="number" min="1" max="38" value="1" />
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:700;">حالة السوق</label>
+            <select id="adminMarketSelect">
+              <option value="open">مفتوح (Open)</option>
+              <option value="locked">مغلق (Locked)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" id="saveAdminMetaBtn" type="button">حفظ إعدادات الجولة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">تحديث نقاط الفرق والمشاركين</h3>
+        <div id="adminUsersPointsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong style="font-size:16px; color:var(--navy);">MasterLeague 26/27</strong>
+        <button class="btn btn-outline" id="closeDrawerBtn" type="button">✕</button>
+      </div>
+      <div style="display:grid; gap:8px;">
+        <button class="btn btn-outline" data-go="home" type="button">الرئيسية</button>
+        <button class="btn btn-outline" data-go="team" type="button">تشكيلتي</button>
+        <button class="btn btn-outline" data-go="stats" type="button">الأندية واللاعبون</button>
+        <button class="btn btn-outline" data-go="standings" type="button">الترتيب العام</button>
+        <button class="btn btn-primary hidden" id="drawerAdminBtn" data-go="admin" type="button">لوحة المشرف</button>
+      </div>
+      <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+      <p style="font-size:12px; color:var(--muted); line-height:1.7; margin:0;">
+        الموسم: 2026 / 2027<br />
+        عدد الأندية: 20 نادياً<br />
+        الميزانية الافتراضية: 100.0m
+      </p>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" type="button">
+      <span class="nav-ico">⊞</span>
+      <span class="nav-txt">الرئيسية</span>
+    </button>
+    <button class="nav-btn" data-tab="team" type="button">
+      <span class="nav-ico">🛡️</span>
+      <span class="nav-txt">فريقي</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" type="button">
+      <span class="nav-ico">📊</span>
+      <span class="nav-txt">إحصائيات</span>
+    </button>
+    <button class="nav-btn" data-tab="standings" type="button">
+      <span class="nav-ico">🏆</span>
+      <span class="nav-txt">الدوريات</span>
+    </button>
+    <button class="nav-btn hidden" id="navAdminBtn" data-tab="admin" type="button">
+      <span class="nav-ico">⚙️</span>
+      <span class="nav-txt">المشرف</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ADMIN_EMAIL = "shmf04842@gmail.com";
+    const BUDGET_LIMIT = 100.0;
+
+    // 20 Premier League Clubs (2026-27 Season) with crests & colors
+    const CLUBS = [
+      { id: "ARS", nameAr: "أرسنال", nameEn: "Arsenal", code: "ARS", color: "#dc2626" },
+      { id: "AVL", nameAr: "أستون فيلا", nameEn: "Aston Villa", code: "AVL", color: "#670e36" },
+      { id: "BOU", nameAr: "بورنموث", nameEn: "Bournemouth", code: "BOU", color: "#b91c1c" },
+      { id: "BRE", nameAr: "برينتفورد", nameEn: "Brentford", code: "BRE", color: "#d97706" },
+      { id: "BHA", nameAr: "برايتون", nameEn: "Brighton", code: "BHA", color: "#0057b8" },
+      { id: "CHE", nameAr: "تشيلسي", nameEn: "Chelsea", code: "CHE", color: "#034694" },
+      { id: "COV", nameAr: "كوفنتري سيتي", nameEn: "Coventry City", code: "COV", color: "#2563eb" },
+      { id: "CRY", nameAr: "كريستال بالاس", nameEn: "Crystal Palace", code: "CRY", color: "#1d4ed8" },
+      { id: "EVE", nameAr: "إيفرتون", nameEn: "Everton", code: "EVE", color: "#1e3a8a" },
+      { id: "FUL", nameAr: "فولهام", nameEn: "Fulham", code: "FUL", color: "#111827" },
+      { id: "HUL", nameAr: "هال سيتي", nameEn: "Hull City", code: "HUL", color: "#ea580c" },
+      { id: "IPS", nameAr: "إيبسويتش تاون", nameEn: "Ipswich Town", code: "IPS", color: "#1d4ed8" },
+      { id: "LEE", nameAr: "ليدز يونايتد", nameEn: "Leeds United", code: "LEE", color: "#1e40af" },
+      { id: "LIV", nameAr: "ليفربول", nameEn: "Liverpool", code: "LIV", color: "#c8102e" },
+      { id: "MCI", nameAr: "مانشستر سيتي", nameEn: "Manchester City", code: "MCI", color: "#6cabdd" },
+      { id: "MUN", nameAr: "مانشستر يونايتد", nameEn: "Manchester Utd", code: "MUN", color: "#da291c" },
+      { id: "NEW", nameAr: "نيوكاسل يونايتد", nameEn: "Newcastle Utd", code: "NEW", color: "#241f20" },
+      { id: "NFO", nameAr: "نوتينغهام فورست", nameEn: "Nottingham Forest", code: "NFO", color: "#dd0000" },
+      { id: "SUN", nameAr: "سندرلاند", nameEn: "Sunderland", code: "SUN", color: "#e11d48" },
+      { id: "TOT", nameAr: "توتنهام", nameEn: "Tottenham", code: "TOT", color: "#132257" }
+    ];
+
+    // Squad players across the 20 clubs (2026-27 season) with shirt numbers, positions & prices
+    const PLAYERS = [
+      // Arsenal
+      { id: "ars-1", name: "David Raya", club: "ARS", pos: "GK", num: 1, price: 5.5 },
+      { id: "ars-2", name: "William Saliba", club: "ARS", pos: "DEF", num: 2, price: 6.5 },
+      { id: "ars-3", name: "Ben White", club: "ARS", pos: "DEF", num: 4, price: 6.0 },
+      { id: "ars-4", name: "Gabriel Magalhaes", club: "ARS", pos: "DEF", num: 6, price: 6.5 },
+      { id: "ars-5", name: "Riccardo Calafiori", club: "ARS", pos: "DEF", num: 33, price: 5.5 },
+      { id: "ars-6", name: "Martin Odegaard", club: "ARS", pos: "MID", num: 8, price: 8.5 },
+      { id: "ars-7", name: "Bukayo Saka", club: "ARS", pos: "MID", num: 7, price: 10.5 },
+      { id: "ars-8", name: "Declan Rice", club: "ARS", pos: "MID", num: 41, price: 6.5 },
+      { id: "ars-9", name: "Martin Zubimendi", club: "ARS", pos: "MID", num: 36, price: 6.0 },
+      { id: "ars-10", name: "Bruno Guimaraes", club: "ARS", pos: "MID", num: 39, price: 6.5 },
+      { id: "ars-11", name: "Kai Havertz", club: "ARS", pos: "FWD", num: 29, price: 8.0 },
+      { id: "ars-12", name: "Gabriel Martinelli", club: "ARS", pos: "FWD", num: 11, price: 7.0 },
+
+      // Manchester City
+      { id: "mci-1", name: "Ederson Moraes", club: "MCI", pos: "GK", num: 31, price: 5.5 },
+      { id: "mci-2", name: "Josko Gvardiol", club: "MCI", pos: "DEF", num: 24, price: 6.5 },
+      { id: "mci-3", name: "Ruben Dias", club: "MCI", pos: "DEF", num: 3, price: 6.0 },
+      { id: "mci-4", name: "Rayan Ait-Nouri", club: "MCI", pos: "DEF", num: 21, price: 5.5 },
+      { id: "mci-5", name: "Matheus Nunes", club: "MCI", pos: "DEF", num: 27, price: 5.0 },
+      { id: "mci-6", name: "Abdukodir Khusanov", club: "MCI", pos: "DEF", num: 45, price: 5.0 },
+      { id: "mci-7", name: "Rodri Hernandez", club: "MCI", pos: "MID", num: 16, price: 7.0 },
+      { id: "mci-8", name: "Phil Foden", club: "MCI", pos: "MID", num: 47, price: 9.0 },
+      { id: "mci-9", name: "Enzo Fernandez", club: "MCI", pos: "MID", num: 17, price: 6.5 },
+      { id: "mci-10", name: "Jeremy Doku", club: "MCI", pos: "MID", num: 11, price: 7.0 },
+      { id: "mci-11", name: "Claudio Echeverri", club: "MCI", pos: "MID", num: 30, price: 6.0 },
+      { id: "mci-12", name: "Erling Haaland", club: "MCI", pos: "FWD", num: 9, price: 14.5 },
+      { id: "mci-13", name: "Antoine Semenyo", club: "MCI", pos: "FWD", num: 42, price: 7.5 },
+
+      // Liverpool
+      { id: "liv-1", name: "Alisson Becker", club: "LIV", pos: "GK", num: 1, price: 5.5 },
+      { id: "liv-2", name: "Virgil van Dijk", club: "LIV", pos: "DEF", num: 4, price: 6.5 },
+      { id: "liv-3", name: "Ibrahima Konate", club: "LIV", pos: "DEF", num: 5, price: 5.5 },
+      { id: "liv-4", name: "Conor Bradley", club: "LIV", pos: "DEF", num: 84, price: 5.0 },
+      { id: "liv-5", name: "Miloz Kerkez", club: "LIV", pos: "DEF", num: 6, price: 5.5 },
+      { id: "liv-6", name: "Mohamed Salah", club: "LIV", pos: "MID", num: 11, price: 13.0 },
+      { id: "liv-7", name: "Alexis Mac Allister", club: "LIV", pos: "MID", num: 10, price: 7.0 },
+      { id: "liv-8", name: "Dominik Szoboszlai", club: "LIV", pos: "MID", num: 8, price: 7.0 },
+      { id: "liv-9", name: "Ryan Gravenberch", club: "LIV", pos: "MID", num: 38, price: 6.0 },
+      { id: "liv-10", name: "Cody Gakpo", club: "LIV", pos: "FWD", num: 18, price: 7.5 },
+      { id: "liv-11", name: "Alexander Isak", club: "LIV", pos: "FWD", num: 9, price: 10.5 },
+
+      // Tottenham Hotspur
+      { id: "tot-1", name: "Guglielmo Vicario", club: "TOT", pos: "GK", num: 1, price: 5.0 },
+      { id: "tot-2", name: "Martin Dubravka", club: "TOT", pos: "GK", num: 39, price: 4.5 },
+      { id: "tot-3", name: "Micky van de Ven", club: "TOT", pos: "DEF", num: 37, price: 5.5 },
+      { id: "tot-4", name: "Andy Robertson", club: "TOT", pos: "DEF", num: 3, price: 5.5 },
+      { id: "tot-5", name: "Kevin Danso", club: "TOT", pos: "DEF", num: 4, price: 4.5 },
+      { id: "tot-6", name: "Marcos Senesi", club: "TOT", pos: "DEF", num: 5, price: 4.5 },
+      { id: "tot-7", name: "Xavi Simons", club: "TOT", pos: "MID", num: 7, price: 8.0 },
+      { id: "tot-8", name: "Conor Gallagher", club: "TOT", pos: "MID", num: 8, price: 6.5 },
+      { id: "tot-9", name: "Rodrigo Bentancur", club: "TOT", pos: "MID", num: 30, price: 5.5 },
+      { id: "tot-10", name: "Richarlison", club: "TOT", pos: "FWD", num: 9, price: 7.0 },
+      { id: "tot-11", name: "Dominic Solanke", club: "TOT", pos: "FWD", num: 19, price: 7.5 },
+
+      // Chelsea
+      { id: "che-1", name: "Robert Sanchez", club: "CHE", pos: "GK", num: 1, price: 5.0 },
+      { id: "che-2", name: "Levi Colwill", club: "CHE", pos: "DEF", num: 6, price: 5.0 },
+      { id: "che-3", name: "Malo Gusto", club: "CHE", pos: "DEF", num: 27, price: 5.0 },
+      { id: "che-4", name: "Marc Cucurella", club: "CHE", pos: "DEF", num: 3, price: 5.0 },
+      { id: "che-5", name: "Cole Palmer", club: "CHE", pos: "MID", num: 20, price: 10.5 },
+      { id: "che-6", name: "Moises Caicedo", club: "CHE", pos: "MID", num: 25, price: 5.5 },
+      { id: "che-7", name: "Pedro Neto", club: "CHE", pos: "MID", num: 7, price: 6.5 },
+      { id: "che-8", name: "Nicolas Jackson", club: "CHE", pos: "FWD", num: 15, price: 7.5 },
+      { id: "che-9", name: "Liam Delap", club: "CHE", pos: "FWD", num: 9, price: 7.0 },
+
+      // Manchester United
+      { id: "mun-1", name: "Andre Onana", club: "MUN", pos: "GK", num: 24, price: 5.0 },
+      { id: "mun-2", name: "Lisandro Martinez", club: "MUN", pos: "DEF", num: 6, price: 5.5 },
+      { id: "mun-3", name: "Leny Yoro", club: "MUN", pos: "DEF", num: 15, price: 5.0 },
+      { id: "mun-4", name: "Diogo Dalot", club: "MUN", pos: "DEF", num: 20, price: 5.0 },
+      { id: "mun-5", name: "Bruno Fernandes", club: "MUN", pos: "MID", num: 8, price: 8.5 },
+      { id: "mun-6", name: "Amad Diallo", club: "MUN", pos: "MID", num: 16, price: 6.5 },
+      { id: "mun-7", name: "Kobbie Mainoo", club: "MUN", pos: "MID", num: 37, price: 5.5 },
+      { id: "mun-8", name: "Rasmus Hojlund", club: "MUN", pos: "FWD", num: 9, price: 7.0 },
+      { id: "mun-9", name: "Matheus Cunha", club: "MUN", pos: "FWD", num: 10, price: 7.5 },
+
+      // Everton
+      { id: "eve-1", name: "Jordan Pickford", club: "EVE", pos: "GK", num: 1, price: 5.0 },
+      { id: "eve-2", name: "Jarrad Branthwaite", club: "EVE", pos: "DEF", num: 4, price: 5.0 },
+      { id: "eve-3", name: "Michael Keane", club: "EVE", pos: "DEF", num: 5, price: 4.5 },
+      { id: "eve-4", name: "James Tarkowski", club: "EVE", pos: "DEF", num: 6, price: 5.0 },
+      { id: "eve-5", name: "Vitalii Mykolenko", club: "EVE", pos: "DEF", num: 16, price: 4.5 },
+      { id: "eve-6", name: "Jack Grealish", club: "EVE", pos: "MID", num: 10, price: 7.0 },
+      { id: "eve-7", name: "Tyler Dibling", club: "EVE", pos: "MID", num: 20, price: 5.5 },
+      { id: "eve-8", name: "Iliman Ndiaye", club: "EVE", pos: "MID", num: 7, price: 6.0 },
+      { id: "eve-9", name: "Thierno Barry", club: "EVE", pos: "FWD", num: 11, price: 6.5 },
+
+      // Newcastle United
+      { id: "new-1", name: "Nick Pope", club: "NEW", pos: "GK", num: 22, price: 5.0 },
+      { id: "new-2", name: "Tino Livramento", club: "NEW", pos: "DEF", num: 21, price: 5.0 },
+      { id: "new-3", name: "Dan Burn", club: "NEW", pos: "DEF", num: 33, price: 4.5 },
+      { id: "new-4", name: "Sven Botman", club: "NEW", pos: "DEF", num: 4, price: 5.0 },
+      { id: "new-5", name: "Anthony Gordon", club: "NEW", pos: "MID", num: 10, price: 7.5 },
+      { id: "new-6", name: "Sandro Tonali", club: "NEW", pos: "MID", num: 8, price: 5.5 },
+      { id: "new-7", name: "Joelinton", club: "NEW", pos: "MID", num: 7, price: 5.5 },
+      { id: "new-8", name: "Harvey Barnes", club: "NEW", pos: "FWD", num: 11, price: 6.5 },
+
+      // Aston Villa
+      { id: "avl-1", name: "Emiliano Martinez", club: "AVL", pos: "GK", num: 23, price: 5.0 },
+      { id: "avl-2", name: "Ezri Konsa", club: "AVL", pos: "DEF", num: 4, price: 4.5 },
+      { id: "avl-3", name: "Pau Torres", club: "AVL", pos: "DEF", num: 14, price: 4.5 },
+      { id: "avl-4", name: "Morgan Rogers", club: "AVL", pos: "MID", num: 27, price: 6.0 },
+      { id: "avl-5", name: "Youri Tielemans", club: "AVL", pos: "MID", num: 8, price: 5.5 },
+      { id: "avl-6", name: "Amadou Onana", club: "AVL", pos: "MID", num: 24, price: 5.0 },
+      { id: "avl-7", name: "Ollie Watkins", club: "AVL", pos: "FWD", num: 11, price: 9.0 },
+
+      // Remaining 11 Clubs (2026-27)
+      { id: "bou-1", name: "Kepa Arrizabalaga", club: "BOU", pos: "GK", num: 13, price: 4.5 },
+      { id: "bou-2", name: "Dean Huijsen", club: "BOU", pos: "DEF", num: 2, price: 4.5 },
+      { id: "bou-3", name: "Justin Kluivert", club: "BOU", pos: "MID", num: 19, price: 6.0 },
+      { id: "bou-4", name: "Evanilson", club: "BOU", pos: "FWD", num: 9, price: 6.5 },
+
+      { id: "bre-1", name: "Mark Flekken", club: "BRE", pos: "GK", num: 1, price: 4.5 },
+      { id: "bre-2", name: "Nathan Collins", club: "BRE", pos: "DEF", num: 22, price: 4.5 },
+      { id: "bre-3", name: "Bryan Mbeumo", club: "BRE", pos: "MID", num: 19, price: 7.5 },
+      { id: "bre-4", name: "Yoane Wissa", club: "BRE", pos: "FWD", num: 11, price: 6.5 },
+
+      { id: "bha-1", name: "Bart Verbruggen", club: "BHA", pos: "GK", num: 1, price: 4.5 },
+      { id: "bha-2", name: "Jan Paul van Hecke", club: "BHA", pos: "DEF", num: 29, price: 4.5 },
+      { id: "bha-3", name: "Kaoru Mitoma", club: "BHA", pos: "MID", num: 22, price: 6.5 },
+      { id: "bha-4", name: "Danny Welbeck", club: "BHA", pos: "FWD", num: 18, price: 6.0 },
+
+      { id: "cov-1", name: "Ben Wilson", club: "COV", pos: "GK", num: 13, price: 4.0 },
+      { id: "cov-2", name: "Bobby Thomas", club: "COV", pos: "DEF", num: 4, price: 4.0 },
+      { id: "cov-3", name: "Jack Rudoni", club: "COV", pos: "MID", num: 7, price: 5.0 },
+      { id: "cov-4", name: "Ellis Simms", club: "COV", pos: "FWD", num: 9, price: 5.5 },
+
+      { id: "cry-1", name: "Dean Henderson", club: "CRY", pos: "GK", num: 1, price: 4.5 },
+      { id: "cry-2", name: "Marc Guehi", club: "CRY", pos: "DEF", num: 6, price: 5.0 },
+      { id: "cry-3", name: "Eberechi Eze", club: "CRY", pos: "MID", num: 10, price: 7.0 },
+      { id: "cry-4", name: "Jean-Philippe Mateta", club: "CRY", pos: "FWD", num: 14, price: 7.0 },
+
+      { id: "ful-1", name: "Bernd Leno", club: "FUL", pos: "GK", num: 1, price: 4.5 },
+      { id: "ful-2", name: "Antonee Robinson", club: "FUL", pos: "DEF", num: 33, price: 5.0 },
+      { id: "ful-3", name: "Alex Iwobi", club: "FUL", pos: "MID", num: 17, price: 5.5 },
+      { id: "ful-4", name: "Rodrigo Muniz", club: "FUL", pos: "FWD", num: 9, price: 6.0 },
+
+      { id: "hul-1", name: "Ivor Pandur", club: "HUL", pos: "GK", num: 1, price: 4.0 },
+      { id: "hul-2", name: "Charlie Hughes", club: "HUL", pos: "DEF", num: 5, price: 4.0 },
+      { id: "hul-3", name: "Abu Kamara", club: "HUL", pos: "MID", num: 11, price: 5.0 },
+      { id: "hul-4", name: "Joao Pedro", club: "HUL", pos: "FWD", num: 9, price: 5.5 },
+
+      { id: "ips-1", name: "Arijanet Muric", club: "IPS", pos: "GK", num: 1, price: 4.5 },
+      { id: "ips-2", name: "Leif Davis", club: "IPS", pos: "DEF", num: 3, price: 4.5 },
+      { id: "ips-3", name: "Omari Hutchinson", club: "IPS", pos: "MID", num: 20, price: 5.5 },
+      { id: "ips-4", name: "Liam Delap", club: "IPS", pos: "FWD", num: 19, price: 5.5 },
+
+      { id: "lee-1", name: "Illan Meslier", club: "LEE", pos: "GK", num: 1, price: 4.5 },
+      { id: "lee-2", name: "Joe Rodon", club: "LEE", pos: "DEF", num: 6, price: 4.5 },
+      { id: "lee-3", name: "Daniel James", club: "LEE", pos: "MID", num: 7, price: 5.5 },
+      { id: "lee-4", name: "Joel Piroe", club: "LEE", pos: "FWD", num: 10, price: 5.5 },
+
+      { id: "nfo-1", name: "Matz Sels", club: "NFO", pos: "GK", num: 26, price: 4.5 },
+      { id: "nfo-2", name: "Murillo", club: "NFO", pos: "DEF", num: 5, price: 5.0 },
+      { id: "nfo-3", name: "Morgan Gibbs-White", club: "NFO", pos: "MID", num: 10, price: 6.5 },
+      { id: "nfo-4", name: "Chris Wood", club: "NFO", pos: "FWD", num: 11, price: 6.5 },
+
+      { id: "sun-1", name: "Anthony Patterson", club: "SUN", pos: "GK", num: 1, price: 4.0 },
+      { id: "sun-2", name: "Luke O'Nien", club: "SUN", pos: "DEF", num: 13, price: 4.0 },
+      { id: "sun-3", name: "Jobe Bellingham", club: "SUN", pos: "MID", num: 7, price: 5.0 },
+      { id: "sun-4", name: "Wilson Isidor", club: "SUN", pos: "FWD", num: 18, price: 5.5 }
+    ];
+
+    // Firebase init (replace with your exact project keys if needed)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-PLACEHOLDER-KEY",
+      authDomain: "masterleague-c57de.firebaseapp.com",
+      projectId: "masterleague-c57de",
+      storageBucket: "masterleague-c57de.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:000000000000"
+    };
+
+    let auth = null;
+    let db = null;
+    try {
+      const app = firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+    } catch (e) {
+      console.warn("Firebase init check:", e);
+    }
+
+    // App State
+    let lang = "ar";
+    let currentGw = 1;
+    let viewedGw = 1;
+    let marketOpen = true;
+    let currentUser = null;
+    let isAdmin = false;
+    let usersList = [];
+    let myProfile = {
+      teamName: "",
+      gwPoints: 0,
+      totalPoints: 0,
+      squadIds: [],
+      captainId: null
+    };
+
+    const clubMap = Object.fromEntries(CLUBS.map(c => [c.id, c]));
+    const playerMap = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function populateClubSelects() {
+      const opts = CLUBS.map(c => `<option value="${c.id}">${lang === "ar" ? c.nameAr : c.nameEn} (${c.code})</option>`).join("");
+      ["teamClubFilter", "statsClubFilter"].forEach(id => {
+        const sel = document.getElementById(id);
+        const first = sel.options[0];
+        sel.innerHTML = "";
+        sel.appendChild(first);
+        sel.insertAdjacentHTML("beforeend", opts);
+      });
+    }
+
+    function getSquadCost(ids = myProfile.squadIds) {
+      return Number(ids.reduce((sum, id) => sum + (playerMap[id]?.price || 0), 0).toFixed(1));
+    }
+
+    function canAddPlayer(player) {
+      if (myProfile.squadIds.includes(player.id)) return "اللاعب موجود بالفعل في تشكيلتك";
+      if (myProfile.squadIds.length >= 15) return "اكتملت التشكيلة (15 لاعباً كحد أقصى)";
+
+      const posLimits = { GK: 2, DEF: 5, MID: 5, FWD: 3 };
+      const currentInPos = myProfile.squadIds.filter(id => playerMap[id]?.pos === player.pos).length;
+      if (currentInPos >= posLimits[player.pos]) {
+        return `الحد الأقصى لمركز ${player.pos} هو ${posLimits[player.pos]}`;
+      }
+
+      const sameClubCount = myProfile.squadIds.filter(id => playerMap[id]?.club === player.club).length;
+      if (sameClubCount >= 3) {
+        return "لا يمكنك اختيار أكثر من 3 لاعبين من نفس النادي";
+      }
+
+      const nextCost = getSquadCost([...myProfile.squadIds, player.id]);
+      if (nextCost > BUDGET_LIMIT) {
+        return `الميزانية غير كافية (المتبقي ${(BUDGET_LIMIT - getSquadCost()).toFixed(1)}m)`;
+      }
+
+      return null;
+    }
+
+    function addPlayerToSquad(id) {
+      if (!marketOpen && !isAdmin) {
+        showToast("السوق مغلق حالياً");
+        return;
+      }
+      const p = playerMap[id];
+      if (!p) return;
+      const err = canAddPlayer(p);
+      if (err) {
+        showToast(err);
+        return;
+      }
+      myProfile.squadIds.push(id);
+      if (!myProfile.captainId) myProfile.captainId = id;
+      renderTeamTab();
+      updateHomeStats();
+    }
+
+    function removePlayerFromSquad(id) {
+      if (!marketOpen && !isAdmin) {
+        showToast("السوق مغلق حالياً");
+        return;
+      }
+      myProfile.squadIds = myProfile.squadIds.filter(x => x !== id);
+      if (myProfile.captainId === id) {
+        myProfile.captainId = myProfile.squadIds[0] || null;
+      }
+      renderTeamTab();
+      updateHomeStats();
+    }
+
+    function renderPitch() {
+      const container = document.getElementById("pitchContainer");
+      const selected = myProfile.squadIds.map(id => playerMap[id]).filter(Boolean);
+      const gk = selected.filter(p => p.pos === "GK");
+      const def = selected.filter(p => p.pos === "DEF");
+      const mid = selected.filter(p => p.pos === "MID");
+      const fwd = selected.filter(p => p.pos === "FWD");
+
+      const makeRow = (list, cap, label) => {
+        const items = [];
+        for (let i = 0; i < cap; i++) {
+          const p = list[i];
+          if (p) {
+            const club = clubMap[p.club];
+            const isCap = myProfile.captainId === p.id;
+            items.push(`
+              <div class="slot-chip ${isCap ? "captain" : ""}" onclick="setCaptain('${p.id}')" ondblclick="removePlayerFromSquad('${p.id}')" title="انقر للكابتن • نقرتان للحذف">
+                ${isCap ? `<span class="cap-badge">C</span>` : ""}
+                <div class="slot-name">#${p.num} ${p.name.split(" ").slice(-1)[0]}</div>
+                <div class="slot-meta">${club?.code || ""} • ${p.price.toFixed(1)}m</div>
+              </div>
+            `);
+          } else {
+            items.push(`
+              <div class="slot-chip empty">
+                <div class="slot-name">${label}</div>
+                <div class="slot-meta">+</div>
+              </div>
+            `);
+          }
+        }
+        return `<div class="pitch-row">${items.join("")}</div>`;
+      };
+
+      container.innerHTML =
+        makeRow(gk, 2, "GK") +
+        makeRow(def, 5, "DEF") +
+        makeRow(mid, 5, "MID") +
+        makeRow(fwd, 3, "FWD");
+    }
+
+    window.setCaptain = function(id) {
+      myProfile.captainId = id;
+      renderPitch();
+      showToast(`تم تعيين ${playerMap[id]?.name} كابتناً (×2)`);
+    };
+
+    window.addPlayerToSquad = addPlayerToSquad;
+    window.removePlayerFromSquad = removePlayerFromSquad;
+
+    function renderPlayerList(targetId, clubFilter, posFilter, query, inMarket) {
+      const box = document.getElementById(targetId);
+      const q = (query || "").trim().toLowerCase();
+
+      const filtered = PLAYERS.filter(p => {
+        const club = clubMap[p.club];
+        if (clubFilter !== "ALL" && p.club !== clubFilter) return false;
+        if (posFilter !== "ALL" && p.pos !== posFilter) return false;
+        if (q) {
+          const matchName = p.name.toLowerCase().includes(q);
+          const matchNum = String(p.num).includes(q);
+          const matchClub = (club?.nameAr || "").toLowerCase().includes(q) || (club?.nameEn || "").toLowerCase().includes(q);
+          if (!matchName && !matchNum && !matchClub) return false;
+        }
+        return true;
+      });
+
+      box.innerHTML = filtered.slice(0, 60).map(p => {
+        const club = clubMap[p.club];
+        const picked = myProfile.squadIds.includes(p.id);
+        return `
+          <div class="player-row">
+            <div class="club-crest" style="background:${club?.color || "#334155"}">${club?.code || ""}</div>
+            <div class="p-info">
+              <div class="p-name">${p.name} <span style="color:var(--muted); font-size:11px;">#${p.num}</span></div>
+              <div class="p-sub">${lang === "ar" ? club?.nameAr : club?.nameEn} • ${p.pos}</div>
+            </div>
+            <div class="p-right">
+              <span class="p-price">${p.price.toFixed(1)}m</span>
+              ${inMarket ? (
+                picked
+                  ? `<button class="btn btn-danger" onclick="removePlayerFromSquad('${p.id}')">إزالة</button>`
+                  : `<button class="btn btn-primary" onclick="addPlayerToSquad('${p.id}')">+</button>`
+              ) : ""}
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="text-align:center; color:var(--muted); font-size:13px;">لا توجد نتائج مطابقة</p>`;
+    }
+
+    function renderTeamTab() {
+      const cost = getSquadCost();
+      const bank = (BUDGET_LIMIT - cost).toFixed(1);
+      document.getElementById("teamBuilderTitle").textContent = `تشكيلتي (${myProfile.squadIds.length} / 15)`;
+      document.getElementById("budgetPill").textContent = `المتبقي: ${bank}m`;
+      renderPitch();
+      renderPlayerList(
+        "marketPlayersList",
+        document.getElementById("teamClubFilter").value,
+        document.getElementById("teamPosFilter").value,
+        document.getElementById("teamSearchInput").value,
+        true
+      );
+    }
+
+    function renderStatsTab() {
+      renderPlayerList(
+        "statsPlayersList",
+        document.getElementById("statsClubFilter").value,
+        document.getElementById("statsPosFilter").value,
+        document.getElementById("statsSearchInput").value,
+        false
+      );
+    }
+
+    function updateHomeStats() {
+      const cost = getSquadCost();
+      const bank = (BUDGET_LIMIT - cost).toFixed(1);
+      document.getElementById("statSquadCost").textContent = `${cost.toFixed(1)}m`;
+      document.getElementById("statBank").textContent = `في البنك: ${bank}m`;
+      document.getElementById("statTotalPts").textContent = myProfile.totalPoints || 0;
+      document.getElementById("statGwPts").textContent = myProfile.gwPoints || 0;
+
+      const sorted = [...usersList].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+      const idx = sorted.findIndex(u => u.uid === currentUser?.uid);
+      if (idx >= 0) {
+        const topPts = sorted[0]?.totalPoints || 0;
+        const myPts = sorted[idx]?.totalPoints || 0;
+        document.getElementById("statLeaguePos").textContent = `#${idx + 1}`;
+        document.getElementById("statOverallRank").textContent = `من أصل ${sorted.length} مشارك`;
+        document.getElementById("statGapTop").textContent = idx === 0 ? "في الصدارة 👑" : `فارق الصدارة: ${topPts - myPts} نقطة`;
+      }
+
+      const avg = sorted.length
+        ? Math.round(sorted.reduce((s, u) => s + (u.gwPoints || 0), 0) / sorted.length)
+        : 0;
+      document.getElementById("statGwAvg").textContent = `متوسط الجولة: ${avg}`;
+    }
+
+    function renderStandings() {
+      const list = document.getElementById("standingsList");
+      const sorted = [...usersList].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+      document.getElementById("participantsCount").textContent = `${sorted.length} لاعب`;
+
+      list.innerHTML = sorted.map((u, i) => `
+        <div class="stand-row ${u.uid === currentUser?.uid ? "me" : ""}">
+          <div>
+            <strong>#${i + 1} • ${u.teamName || "فريق"}</strong>
+            <div style="font-size:11px; color:var(--muted);">نقاط الجولة: ${u.gwPoints || 0}</div>
+          </div>
+          <div style="font-size:18px; font-weight:800; color:var(--navy);">${u.totalPoints || 0}</div>
+        </div>
+      `).join("") || `<p style="text-align:center; color:var(--muted); font-size:13px;">لا يوجد مشاركون مسجلون بعد</p>`;
+    }
+
+    function renderAdminPanel() {
+      if (!isAdmin) return;
+      document.getElementById("adminGwInput").value = currentGw;
+      document.getElementById("adminMarketSelect").value = marketOpen ? "open" : "locked";
+
+      const box = document.getElementById("adminUsersPointsList");
+      box.innerHTML = usersList.map(u => `
+        <div class="player-row">
+          <div class="p-info">
+            <div class="p-name">${u.teamName || u.email}</div>
+            <div class="p-sub">الإجمالي الحالي: ${u.totalPoints || 0}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" id="gw-${u.uid}" value="${u.gwPoints || 0}" style="width:74px; padding:6px 8px;" title="نقاط الجولة" />
+            <button class="btn btn-accent" onclick="applyUserGwPoints('${u.uid}')">إضافة</button>
+          </div>
+        </div>
+      `).join("") || `<p style="color:var(--muted); font-size:12px;">لا يوجد مستخدمون بعد</p>`;
+    }
+
+    window.applyUserGwPoints = async function(uid) {
+      if (!isAdmin || !db) return;
+      const pts = parseInt(document.getElementById(`gw-${uid}`)?.value || "0", 10) || 0;
+      const target = usersList.find(u => u.uid === uid);
+      if (!target) return;
+      const nextTotal = (target.totalPoints || 0) + pts;
+      await db.collection("users").doc(uid).set({
+        gwPoints: pts,
+        totalPoints: nextTotal
+      }, { merge: true });
+      showToast("تم تحديث نقاط الفريق");
+    };
+
+    function renderGwCard() {
+      document.getElementById("gwCardTitle").textContent = `مباريات الأسبوع ${viewedGw}`;
+      document.getElementById("gwLiveTag").textContent = viewedGw === currentGw ? `الجولة الحالية (GW${viewedGw})` : `عرض الجولة ${viewedGw}`;
+      const badge = document.getElementById("marketBadge");
+      badge.textContent = marketOpen ? "السوق مفتوح" : "السوق مغلق";
+      badge.className = `market-badge ${marketOpen ? "market-open" : "market-locked"}`;
+    }
+
+    function startCountdown() {
+      const box = document.getElementById("countdownBox");
+      setInterval(() => {
+        const now = new Date();
+        const nextSat = new Date(now);
+        const daysUntilSat = (6 - now.getDay() + 7) % 7 || 7;
+        nextSat.setDate(now.getDate() + daysUntilSat);
+        nextSat.setHours(14, 30, 0, 0);
+        const diff = Math.max(0, nextSat - now);
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        box.textContent = `⏳ الإغلاق بعد: ${d}ي ${h}س ${m}د`;
+      }, 1000);
+    }
+
+    function switchTab(tabName) {
+      if (tabName === "admin" && !isAdmin) {
+        showToast("هذه اللوحة مخصصة للمشرف فقط");
+        return;
+      }
+      ["home", "team", "stats", "standings", "admin"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      if (tabName === "team") renderTeamTab();
+      if (tabName === "stats") renderStatsTab();
+      if (tabName === "standings") renderStandings();
+      if (tabName === "admin") renderAdminPanel();
+    }
+
+    // Events
+    document.querySelectorAll(".nav-btn, [data-go]").forEach(el => {
+      el.addEventListener("click", () => {
+        const target = el.dataset.tab || el.dataset.go;
+        if (target) switchTab(target);
+        document.getElementById("drawerBackdrop").classList.remove("open");
+      });
+    });
+
+    document.getElementById("menuBtn").onclick = () => document.getElementById("drawerBackdrop").classList.add("open");
+    document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawerBackdrop").classList.remove("open");
+
+    document.getElementById("prevGwBtn").onclick = () => {
+      if (viewedGw > 1) { viewedGw--; renderGwCard(); }
+    };
+    document.getElementById("nextGwBtn").onclick = () => {
+      if (viewedGw < 38) { viewedGw++; renderGwCard(); }
+    };
+
+    document.getElementById("langToggle").onclick = () => {
+      lang = lang === "ar" ? "en" : "ar";
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langToggle").textContent = lang === "ar" ? "EN" : "AR";
+      populateClubSelects();
+      renderTeamTab();
+      renderStatsTab();
+    };
+
+    document.getElementById("autoPickBtn").onclick = () => {
+      if (!marketOpen && !isAdmin) { showToast("السوق مغلق حالياً"); return; }
+      const quotas = { GK: 2, DEF: 5, MID: 5, FWD: 3 };
+      const picked = [];
+      const clubCount = {};
+      const sortedByPrice = [...PLAYERS].sort((a, b) => a.price - b.price);
+
+      for (const pos of Object.keys(quotas)) {
+        let need = quotas[pos];
+        for (const p of sortedByPrice) {
+          if (need === 0) break;
+          if (p.pos !== pos) continue;
+          const c = clubCount[p.club] || 0;
+          if (c >= 3) continue;
+          const curCost = getSquadCost(picked);
+          if (curCost + p.price <= BUDGET_LIMIT) {
+            picked.push(p.id);
+            clubCount[p.club] = c + 1;
+            need--;
+          }
+        }
+      }
+      myProfile.squadIds = picked;
+      myProfile.captainId = picked[0] || null;
+      renderTeamTab();
+      updateHomeStats();
+      showToast("تم بناء تشكيلة تلقائية ضمن الميزانية");
+    };
+
+    document.getElementById("clearSquadBtn").onclick = () => {
+      myProfile.squadIds = [];
+      myProfile.captainId = null;
+      renderTeamTab();
+      updateHomeStats();
+    };
+
+    document.getElementById("saveSquadBtn").onclick = async () => {
+      if (!currentUser) { showToast("سجّل دخولك أولاً لحفظ التشكيلة"); switchTab("home"); return; }
+      if (!marketOpen && !isAdmin) { showToast("السوق مغلق حالياً"); return; }
+      if (db) {
+        await db.collection("users").doc(currentUser.uid).set({
+          squadIds: myProfile.squadIds,
+          captainId: myProfile.captainId,
+          squadCost: getSquadCost()
+        }, { merge: true });
+      }
+      showToast("تم حفظ التشكيلة بنجاح");
+    };
+
+    document.getElementById("saveAdminMetaBtn").onclick = async () => {
+      if (!isAdmin || !db) return;
+      const gwVal = Math.min(38, Math.max(1, parseInt(document.getElementById("adminGwInput").value, 10) || 1));
+      const mVal = document.getElementById("adminMarketSelect").value === "open";
+      await db.collection("meta").doc("league").set({ currentGw: gwVal, marketOpen: mVal }, { merge: true });
+      showToast("تم تحديث إعدادات الجولة والسوق");
+    };
+
+    ["teamClubFilter", "teamPosFilter", "teamSearchInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderTeamTab);
+      document.getElementById(id).addEventListener("change", renderTeamTab);
+    });
+
+    ["statsClubFilter", "statsPosFilter", "statsSearchInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderStatsTab);
+      document.getElementById(id).addEventListener("change", renderStatsTab);
+    });
+
+    // Auth listeners
+    document.getElementById("registerBtn").onclick = async () => {
+      if (!auth || !db) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      const teamName = document.getElementById("authTeamName").value.trim() || "فريق جديد";
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await db.collection("users").doc(cred.user.uid).set({
+          uid: cred.user.uid,
+          email,
+          teamName,
+          gwPoints: 0,
+          totalPoints: 0,
+          squadIds: [],
+          captainId: null
+        }, { merge: true });
+        showToast("تم إنشاء الحساب بنجاح");
+      } catch (e) {
+        showToast(e.message || "تعذر إنشاء الحساب");
+      }
+    };
+
+    document.getElementById("loginBtn").onclick = async () => {
+      if (!auth) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+        showToast("تم تسجيل الدخول");
+      } catch (e) {
+        showToast("بيانات الدخول غير صحيحة");
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      if (auth) await auth.signOut();
+    };
+
+    if (auth && db) {
+      db.collection("meta").doc("league").onSnapshot(snap => {
+        if (snap.exists) {
+          const d = snap.data();
+          currentGw = d.currentGw || 1;
+          viewedGw = currentGw;
+          marketOpen = d.marketOpen !== false;
+          renderGwCard();
+        }
+      });
+
+      db.collection("users").onSnapshot(snap => {
+        usersList = snap.docs.map(doc => doc.data());
+        if (currentUser) {
+          const mine = usersList.find(u => u.uid === currentUser.uid);
+          if (mine) {
+            myProfile = { ...myProfile, ...mine };
+            document.getElementById("greetingTitle").textContent = `مرحباً يا ${myProfile.teamName || "مدرب"}`;
+          }
+        }
+        updateHomeStats();
+        renderStandings();
+        renderAdminPanel();
+      });
+
+      auth.onAuthStateChanged(user => {
+        currentUser = user;
+        const emailLower = (user?.email || "").toLowerCase();
+        isAdmin = emailLower === ADMIN_EMAIL.toLowerCase();
+
+        document.getElementById("navAdminBtn").classList.toggle("hidden", !isAdmin);
+        document.getElementById("drawerAdminBtn").classList.toggle("hidden", !isAdmin);
+        document.getElementById("loggedOutBox").classList.toggle("hidden", !!user);
+        document.getElementById("loggedInBox").classList.toggle("hidden", !user);
+
+        if (user) {
+          document.getElementById("userSessionInfo").textContent = `مسجل كـ: ${user.email}`;
+          const mine = usersList.find(u => u.uid === user.uid);
+          if (mine) myProfile = { ...myProfile, ...mine };
+          document.getElementById("greetingTitle").textContent = `مرحباً يا ${myProfile.teamName || "مدرب"}`;
+        } else {
+          isAdmin = false;
+          myProfile = { teamName: "", gwPoints: 0, totalPoints: 0, squadIds: [], captainId: null };
+          document.getElementById("greetingTitle").textContent = "مرحباً يا لاعب";
+          switchTab("home");
+        }
+        updateHomeStats();
+        renderTeamTab();
+      });
+    }
+
+    // Init
+    populateClubSelects();
+    renderGwCard();
+    renderTeamTab();
+    renderStatsTab();
+    updateHomeStats();
+    startCountdown();
+  </script>
+</body>
+</html>
