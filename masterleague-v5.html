@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MasterLeague • تطبيق فانتازي الدوري الإنجليزي الممتاز 2026–27</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-soft: #f0f9ff;
+      --bg-muted: #f1f5f9;
+      --border-soft: #bae6fd;
+      --border-strong: #0284c7;
+      --title-sky: #0369a1;
+      --title-sky-bright: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-green: #16a34a;
+      --accent-green-hover: #15803d;
+      --accent-red: #dc2626;
+      --pitch-green: #15803d;
+      --pitch-green-dark: #166534;
+      --shadow-card: 0 8px 24px rgba(2, 132, 199, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    .app-header {
+      background-color: var(--bg-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background-color: #ffffff;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--title-sky);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      border: 1px solid var(--border-soft);
+      background-color: #ffffff;
+      color: var(--title-sky);
+    }
+
+    .mode-pill.admin-active {
+      border-color: var(--title-sky-bright);
+      color: #ffffff;
+      background-color: var(--title-sky-bright);
+    }
+
+    /* القائمة الرئيسية المقسمة إلى 5 قوائم منسدلة (تتضمن قائمة الدخول) */
+    .main-nav-bar {
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      position: relative;
+      z-index: 900;
+    }
+
+    @media (max-width: 1024px) {
+      .main-nav-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .main-nav-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 440px) {
+      .main-nav-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nav-group {
+      position: relative;
+    }
+
+    .nav-group-btn {
+      width: 100%;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .nav-group-btn:hover,
+    .nav-group-btn.open {
+      border-color: var(--border-strong);
+      background-color: #e0f2fe;
+      color: var(--title-sky);
+    }
+
+    .nav-group-btn.active-group {
+      background-color: var(--title-sky-bright);
+      color: #ffffff;
+      border-color: var(--title-sky);
+    }
+
+    .nav-arrow {
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .nav-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      min-width: 225px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.18);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 1200;
+    }
+
+    .nav-dropdown-item {
+      width: 100%;
+      text-align: right;
+      background-color: var(--bg-muted);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: var(--bg-soft);
+      border-color: var(--border-strong);
+      color: var(--title-sky);
+    }
+
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .panel-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--title-sky);
+    }
+
+    .panel-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-green {
+      background-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .btn-green:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-sky {
+      background-color: var(--title-sky-bright);
+      color: #ffffff;
+    }
+
+    .btn-sky:hover {
+      background-color: var(--title-sky);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-strong);
+      color: var(--title-sky);
+      background-color: var(--bg-soft);
+    }
+
+    .btn-red {
+      background-color: #fef2f2;
+      color: var(--accent-red);
+      border-color: #fecaca;
+    }
+
+    .btn-red:hover {
+      background-color: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    input, select {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--border-strong);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--title-sky);
+    }
+
+    .squad-workspace {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .squad-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pitch-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .pitch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .captain-selectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--title-sky);
+    }
+
+    .pitch {
+      position: relative;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--pitch-green) 0px,
+        var(--pitch-green) 58px,
+        var(--pitch-green-dark) 58px,
+        var(--pitch-green-dark) 116px
+      );
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 18px 12px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .pitch::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 110px;
+      height: 110px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .pitch-line {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .slot-card {
+      width: 128px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .slot-card.filled {
+      border-color: var(--border-strong);
+    }
+
+    .slot-badge-role {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--title-sky);
+      margin-bottom: 4px;
+    }
+
+    .c-vc-tag {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid #ffffff;
+    }
+
+    .tag-c {
+      background-color: var(--title-sky-bright);
+      color: #ffffff;
+    }
+
+    .tag-vc {
+      background-color: #0284c7;
+      color: #e0f2fe;
+    }
+
+    .avatar-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #ffffff;
+      border: 2px solid #e0f2fe;
+    }
+
+    .slot-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .slot-actions {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .bench-box {
+      margin-top: 14px;
+      background-color: #ffffff;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .bench-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--title-sky);
+    }
+
+    .bench-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .catalog-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1fr 130px 160px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .filters-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .players-list {
+      max-height: 630px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 4px;
+    }
+
+    .player-row {
+      background-color: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .player-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .player-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .price-tag {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--title-sky);
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .pts-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .clubs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .club-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .club-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .club-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--title-sky);
+    }
+
+    .club-players-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mini-p {
+      background-color: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: var(--bg-soft);
+      color: var(--title-sky);
+      font-weight: 800;
+      text-align: right;
+      padding: 11px 12px;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      background-color: #ffffff;
+    }
+
+    tr:hover td {
+      background-color: var(--bg-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 20px;
+      z-index: 9999;
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.18);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .admin-box-gate {
+      max-width: 440px;
+      margin: 12px auto;
+      background-color: var(--bg-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .badge-pos {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--bg-soft);
+      color: var(--title-sky);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* بوابة مفتاح الدخول المسبق */
+    .entry-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 55%, #e0f2fe 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .entry-gate-card {
+      width: 100%;
+      max-width: 430px;
+      background-color: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 46px rgba(2, 132, 199, 0.2);
+      text-align: center;
+    }
+
+    .entry-gate-badge {
+      display: inline-block;
+      background-color: var(--bg-soft);
+      color: var(--title-sky);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .entry-gate-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--title-sky);
+      margin-bottom: 8px;
+    }
+
+    .entry-gate-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .entry-gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .entry-input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .entry-input-wrap input {
+      flex: 1;
+    }
+
+    .entry-gate-error {
+      background-color: #fef2f2;
+      color: var(--accent-red);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- بوابة مفتاح الدخول المسبق قبل فتح التطبيق -->
+  <div id="entryGateOverlay" class="entry-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="entryGateTitle">
+    <div class="entry-gate-card">
+      <div class="entry-gate-badge">تطبيق MasterLeague • 2026–27</div>
+      <h1 id="entryGateTitle" class="entry-gate-title">أدخل مفتاح الوصول للتطبيق</h1>
+      <p class="entry-gate-desc">هذا التطبيق محمي بمفتاح دخول للتجربة. أدخل المفتاح لفتح التشكيلة والترتيب.</p>
+      <div class="entry-gate-form">
+        <div class="entry-input-wrap">
+          <input id="entryKeyInput" type="password" placeholder="اكتب مفتاح الدخول هنا..." autocomplete="off" onkeydown="if(event.key==='Enter') submitEntryKey()" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleEntryKeyVisibility()">إظهار</button>
+        </div>
+        <button type="button" class="btn btn-sky" style="width:100%; padding:11px 16px; font-size:0.95rem;" onclick="submitEntryKey()">فتح التطبيق</button>
+        <div id="entryKeyError" class="entry-gate-error hidden">مفتاح الدخول غير صحيح، تأكد من المفتاح الحالي.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appRoot" class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+            <path d="M18 3L30 8.5V18.5C30 26.2 24.8 31.8 18 34C11.2 31.8 6 26.2 6 18.5V8.5L18 3Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+            <path d="M11 23L13.5 13L18 19L22.5 13L25 23H11Z" fill="#0284c7"/>
+            <circle cx="18" cy="10.5" r="2" fill="#16a34a"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MasterLeague • 2026–27</div>
+          <div class="brand-sub">تطبيق فانتازي الدوري الإنجليزي الممتاز • نظام 8 لاعبين (7 أساسيين + 1 احتياط)</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="modeBadge" class="mode-pill">وضع العضو</div>
+        <button id="btnSwitchToMember" class="btn btn-outline btn-sm hidden" onclick="switchToMemberMode()">العودة لوضع العضو</button>
+        <button id="btnOpenAdminTab" class="btn btn-sky btn-sm" onclick="openAdminSection()">وضع الإشراف</button>
+      </div>
+    </header>
+
+    <!-- القائمة الرئيسية المقسمة إلى 5 قوائم منسدلة متناسقة (تضم قائمة الدخول) -->
+    <nav class="main-nav-bar" aria-label="القائمة الرئيسية">
+      <!-- 1. التشكيلة والخطط -->
+      <div class="nav-group">
+        <button id="nav-btn-squad" class="nav-group-btn active-group" onclick="toggleNavGroup('squad')">
+          <span>⚽ التشكيلة والخطط</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div id="nav-drop-squad" class="nav-dropdown hidden">
+          <button class="nav-dropdown-item" onclick="navSelectTab('squad')"><span>ملعب التشكيلة</span><span>🏟️</span></button>
+          <button class="nav-dropdown-item" onclick="navFormation('3-2-1')"><span>خطة 3-2-1</span><span>📋</span></button>
+          <button class="nav-dropdown-item" onclick="navFormation('2-3-1')"><span>خطة 2-3-1</span><span>📋</span></button>
+          <button class="nav-dropdown-item" onclick="navFormation('3-1-2')"><span>خطة 3-1-2</span><span>📋</span></button>
+          <button class="nav-dropdown-item" onclick="navCreateTeam()"><span>إنشاء فريق جديد</span><span>➕</span></button>
+        </div>
+      </div>
+
+      <!-- 2. اللاعبون والأندية -->
+      <div class="nav-group">
+        <button id="nav-btn-clubs" class="nav-group-btn" onclick="toggleNavGroup('clubs')">
+          <span>🛡️ اللاعبون والأندية</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div id="nav-drop-clubs" class="nav-dropdown hidden">
+          <button class="nav-dropdown-item" onclick="navSelectTab('clubs')"><span>كل الأندية الـ 20</span><span>🏴</span></button>
+          <button class="nav-dropdown-item" onclick="navFilterPos('GK')"><span>حراس المرمى (GK)</span><span>🧤</span></button>
+          <button class="nav-dropdown-item" onclick="navFilterPos('DEF')"><span>خط الدفاع (DEF)</span><span>🛡️</span></button>
+          <button class="nav-dropdown-item" onclick="navFilterPos('MID')"><span>خط الوسط (MID)</span><span>⚙️</span></button>
+          <button class="nav-dropdown-item" onclick="navFilterPos('FWD')"><span>خط الهجوم (FWD)</span><span>🎯</span></button>
+        </div>
+      </div>
+
+      <!-- 3. الترتيب والجولة -->
+      <div class="nav-group">
+        <button id="nav-btn-standings" class="nav-group-btn" onclick="toggleNavGroup('standings')">
+          <span>🏆 الترتيب والجولة</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div id="nav-drop-standings" class="nav-dropdown hidden">
+          <button class="nav-dropdown-item" onclick="navSelectTab('standings')"><span>جدول الترتيب العام</span><span>🥇</span></button>
+          <button class="nav-dropdown-item" onclick="navSelectTab('gameweek')"><span>نقاط الجولة الحالية</span><span>📊</span></button>
+        </div>
+      </div>
+
+      <!-- 4. قائمة الدخول -->
+      <div class="nav-group">
+        <button id="nav-btn-login" class="nav-group-btn" onclick="toggleNavGroup('login')">
+          <span>🔑 قائمة الدخول</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div id="nav-drop-login" class="nav-dropdown hidden">
+          <button class="nav-dropdown-item" onclick="navSelectTab('login')"><span>شاشة تسجيل الدخول</span><span>🪪</span></button>
+          <button class="nav-dropdown-item" onclick="navMemberMode()"><span>دخول وضع العضو</span><span>👤</span></button>
+          <button class="nav-dropdown-item" onclick="navGoAdminGate()"><span>دخول وضع الإشراف</span><span>🔐</span></button>
+          <button class="nav-dropdown-item" onclick="navLockGateAgain()"><span>قفل بوابة المفتاح</span><span>🔒</span></button>
+        </div>
+      </div>
+
+      <!-- 5. الإدارة والإشراف -->
+      <div class="nav-group">
+        <button id="nav-btn-admin" class="nav-group-btn" onclick="toggleNavGroup('admin')">
+          <span>🛠️ الإدارة والإشراف</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div id="nav-drop-admin" class="nav-dropdown hidden">
+          <button class="nav-dropdown-item" onclick="navSelectTab('admin')"><span>لوحة الإشراف</span><span>⚙️</span></button>
+          <button class="nav-dropdown-item" onclick="navApplyGw()"><span>توزيع نقاط الجولة</span><span>⚡</span></button>
+          <button class="nav-dropdown-item" onclick="navMemberMode()"><span>وضع العضو</span><span>👤</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- قسم قائمة الدخول (شاشة تسجيل الدخول للعضو أو المشرف) -->
+    <section id="tab-login" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">قائمة الدخول إلى MasterLeague</h1>
+            <p class="panel-desc">اختر طريقة الدخول: متابعة كعضو لإدارة تشكيلتك، أو تسجيل الدخول كمشرف لإدارة النقاط والجولات.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">الحساب الحالي</div>
+            <div class="stat-value" id="loginCurrentUserLabel">ضيف / عضو</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الصلاحية النشطة</div>
+            <div class="stat-value" id="loginCurrentRoleLabel">وضع العضو</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الجولة الحالية</div>
+            <div class="stat-value" id="loginGwLabel">الجولة 1</div>
+          </div>
+        </div>
+
+        <div class="admin-box-gate" style="max-width:520px;">
+          <h2 class="panel-title" style="font-size:1.08rem; margin-bottom:12px;">تسجيل دخول العضو أو المشرف</h2>
+          <div class="field-group" style="margin-bottom:12px;">
+            <label class="field-label" for="loginManagerNameInput">اسم المدير / العضو</label>
+            <input id="loginManagerNameInput" type="text" placeholder="مثال: رضوان أو اسم فريقك..." />
+          </div>
+          <div class="field-group" style="margin-bottom:14px;">
+            <label class="field-label" for="loginPassInput">كلمة السر (اختياري للعضو — مطلوبة للمشرف)</label>
+            <input id="loginPassInput" type="password" placeholder="أدخل كلمة سر المشرف للدخول كمشرف..." onkeydown="if(event.key==='Enter') submitLoginScreen()" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-green" style="flex:1;" onclick="submitLoginScreen()">دخول الحساب</button>
+            <button class="btn btn-outline" onclick="navMemberMode()">دخول مباشر كعضو</button>
+            <button class="btn btn-red" onclick="lockSiteGateAgain()">قفل البوابة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-squad" class="tab-content">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">إدارة التشكيلة الأساسية والاحتياط</h1>
+            <p class="panel-desc">اختر 7 لاعبين أساسيين حسب الخطة المعتمدة + لاعب احتياط واحد فقط من أصل 8 لاعبين.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="teamNameInput" type="text" placeholder="اسم فريقك..." style="width:190px;" />
+            <button class="btn btn-green" onclick="saveCurrentTeam()">حفظ الفريق</button>
+            <button class="btn btn-outline" onclick="clearCurrentTeam()">تفريغ التشكيلة</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">عدد اللاعبين المختارين</div>
+            <div class="stat-value" id="statCount">0 / 8</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الأساسيون في الملعب</div>
+            <div class="stat-value" id="statStarters">0 / 7</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">اللاعب الاحتياط</div>
+            <div class="stat-value" id="statBench">0 / 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الميزانية المتبقية</div>
+            <div class="stat-value" id="statBudget">100.0m</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">نقاط الجولة الحالية</div>
+            <div class="stat-value" id="statGwPoints">0</div>
+          </div>
+        </div>
+
+        <div class="squad-workspace">
+          <div class="pitch-card">
+            <div class="pitch-controls">
+              <div class="field-group" style="min-width:190px;">
+                <label class="field-label" for="formationSelect">الخطة التكتيكية (7 أساسيين)</label>
+                <select id="formationSelect" onchange="changeFormation(this.value)">
+                  <option value="3-2-1">3-2-1 (1 حارس، 3 دفاع، 2 وسط، 1 هجوم)</option>
+                  <option value="2-3-1">2-3-1 (1 حارس، 2 دفاع، 3 وسط، 1 هجوم)</option>
+                  <option value="3-1-2">3-1-2 (1 حارس، 3 دفاع، 1 وسط، 2 هجوم)</option>
+                </select>
+              </div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">
+                الحد الأقصى من النادي الواحد: <strong style="color:var(--title-sky);">3 لاعبين</strong>
+              </div>
+            </div>
+
+            <div class="captain-selectors">
+              <div class="field-group">
+                <label class="field-label" for="captainSelect">قائد الفريق (C • مضاعفة 2x)</label>
+                <select id="captainSelect" onchange="setCaptainFromSelect(this.value)"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="viceCaptainSelect">نائب القائد (VC • بديل الكابتن)</label>
+                <select id="viceCaptainSelect" onchange="setViceCaptainFromSelect(this.value)"></select>
+              </div>
+            </div>
+
+            <div id="pitchArea" class="pitch"></div>
+
+            <div class="bench-box" id="benchArea"></div>
+          </div>
+
+          <div class="catalog-card">
+            <div class="panel-header" style="margin-bottom:10px; padding-bottom:8px;">
+              <h2 class="panel-title" style="font-size:1.05rem;">قائمة لاعبي الدوري الإنجليزي (2026–27)</h2>
+              <span id="catalogCountLabel" class="panel-desc"></span>
+            </div>
+
+            <div class="filters-row">
+              <input id="searchPlayerInput" type="text" placeholder="ابحث عن لاعب أو نادي..." oninput="renderPlayersCatalog()" />
+              <select id="filterPosSelect" onchange="renderPlayersCatalog()">
+                <option value="ALL">كل المراكز</option>
+                <option value="GK">حارس (GK)</option>
+                <option value="DEF">دفاع (DEF)</option>
+                <option value="MID">وسط (MID)</option>
+                <option value="FWD">هجوم (FWD)</option>
+              </select>
+              <select id="filterClubSelect" onchange="renderPlayersCatalog()">
+                <option value="ALL">كل الأندية (20)</option>
+              </select>
+            </div>
+
+            <div id="playersCatalogList" class="players-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-standings" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">جدول ترتيب دوري MasterLeague</h2>
+            <p class="panel-desc">ترتيب الفرق المشاركة حسب النقاط الإجمالية ونقاط الجولة الحالية.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="activeTeamSelect" onchange="switchActiveTeam(this.value)"></select>
+            <button class="btn btn-sky btn-sm" onclick="createNewMemberTeam()">+ فريق جديد</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الفريق</th>
+                <th>الخطة</th>
+                <th>الكابتن (C)</th>
+                <th>الاحتياط</th>
+                <th>نقاط الجولة</th>
+                <th>الإجمالي</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-clubs" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">الأندية الـ 20 في الدوري الإنجليزي (موسم 2026–27)</h2>
+            <p class="panel-desc">شعارات SVG لكل نادٍ مع أبرز اللاعبين في كل مركز لإضافتهم مباشرة إلى تشكيلتك.</p>
+          </div>
+        </div>
+        <div id="clubsGrid" class="clubs-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-gameweek" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="gwTitleHeading">محرك نقاط نهاية الجولة</h2>
+            <p class="panel-desc">توزيع نقاط اللاعبين تلقائياً على جميع الفرق مع تفعيل مضاعفة الكابتن (C) ودخول الاحتياط عند غياب لاعب أساسي.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="gwSearchInput" type="text" placeholder="بحث في نقاط اللاعبين..." oninput="renderGameweekTable()" style="width:210px;" />
+            <button id="btnApplyGwPoints" class="btn btn-green hidden" onclick="applyGameweekPointsToAllTeams()">تطبيق وتوزيع النقاط على الفرق</button>
+          </div>
+        </div>
+
+        <div id="gwLockedNotice" class="panel" style="background-color:var(--bg-soft); margin-bottom:14px;">
+          <p class="panel-desc">عرض نقاط الجولة متاح للجميع. لتعديل نقاط اللاعبين وتوزيعها على الفرق، انتقل إلى تبويب <strong>لوحة الإشراف</strong> وأدخل كلمة السر.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اللاعب</th>
+                <th>النادي</th>
+                <th>المركز</th>
+                <th>السعر</th>
+                <th>نقاط الجولة</th>
+                <th>إجمالي النقاط</th>
+              </tr>
+            </thead>
+            <tbody id="gameweekBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="tab-content hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">لوحة الإشراف والتحكم</h2>
+            <p class="panel-desc">إدارة الجولة، تعديل نقاط الفرق واللاعبين، وتغيير كلمة سر الإشراف.</p>
+          </div>
+        </div>
+
+        <div id="adminGateBox" class="admin-box-gate">
+          <h3 class="panel-title" style="font-size:1.05rem; margin-bottom:10px;">دخول المشرف</h3>
+          <div class="field-group" style="margin-bottom:12px;">
+            <label class="field-label" for="adminPassInput">كلمة السر</label>
+            <div style="display:flex; gap:8px;">
+              <input id="adminPassInput" type="password" placeholder="أدخل كلمة السر" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="togglePassVisibility()">إظهار</button>
+            </div>
+          </div>
+          <button class="btn btn-sky" style="width:100%;" onclick="unlockAdmin()">دخول لوحة الإشراف</button>
+        </div>
+
+        <div id="adminControlsBox" class="hidden">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">رقم الجولة الحالية</div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <input id="adminGwNumberInput" type="number" min="1" max="38" style="width:85px;" />
+                <button class="btn btn-green btn-sm" onclick="updateGameweekNumber()">حفظ</button>
+              </div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">حالة السوق</div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <select id="adminMarketSelect">
+                  <option value="OPEN">مفتوح</option>
+                  <option value="LOCKED">مغلق</option>
+                </select>
+                <button class="btn btn-green btn-sm" onclick="updateMarketStatus()">تطبيق</button>
+              </div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">تغيير كلمة سر الإشراف</div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <input id="newAdminPassInput" type="text" placeholder="كلمة سر جديدة..." style="width:140px;" />
+                <button class="btn btn-sky btn-sm" onclick="changeAdminPassword()">تحديث</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            <button class="btn btn-green" onclick="applyGameweekPointsToAllTeams()">احتساب وتوزيع نقاط الجولة الآن</button>
+            <button class="btn btn-red" onclick="resetLeagueDemo()">إعادة ضبط بيانات الدوري</button>
+          </div>
+
+          <h3 class="panel-title" style="font-size:1.05rem; margin-bottom:10px;">إدارة نقاط الفرق مباشرة</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الفريق</th>
+                  <th>نقاط الجولة</th>
+                  <th>النقاط الإجمالية</th>
+                  <th>حفظ التعديل</th>
+                </tr>
+              </thead>
+              <tbody id="adminTeamsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "masterleague_2026_27_app_v7";
+    const DEFAULT_ADMIN_PASS = "1122334455qwert";
+
+    const CLUBS = [
+      { id: "ARS", name: "آرسنال", primary: "#ef4444", secondary: "#ffffff" },
+      { id: "MCI", name: "مانشستر سيتي", primary: "#38bdf8", secondary: "#0f172a" },
+      { id: "LIV", name: "ليفربول", primary: "#dc2626", secondary: "#fef08a" },
+      { id: "CHE", name: "تشيلسي", primary: "#2563eb", secondary: "#ffffff" },
+      { id: "MUN", name: "مانشستر يونايتد", primary: "#b91c1c", secondary: "#fde047" },
+      { id: "NEW", name: "نيوكاسل يونايتد", primary: "#1e293b", secondary: "#f8fafc" },
+      { id: "TOT", name: "توتنهام هوتسبير", primary: "#e2e8f0", secondary: "#1e293b" },
+      { id: "AVL", name: "أستون فيلا", primary: "#7c2d12", secondary: "#38bdf8" },
+      { id: "BHA", name: "برايتون", primary: "#0284c7", secondary: "#ffffff" },
+      { id: "WHU", name: "وست هام يونايتد", primary: "#881337", secondary: "#38bdf8" },
+      { id: "CRY", name: "كريستال بالاس", primary: "#1d4ed8", secondary: "#dc2626" },
+      { id: "EVE", name: "إيفرتون", primary: "#1e40af", secondary: "#ffffff" },
+      { id: "FUL", name: "فولهام", primary: "#334155", secondary: "#ffffff" },
+      { id: "BOU", name: "بورنموث", primary: "#e11d48", secondary: "#0f172a" },
+      { id: "BRE", name: "برينتفورد", primary: "#dc2626", secondary: "#ffffff" },
+      { id: "NFO", name: "نوتينغهام فورست", primary: "#b91c1c", secondary: "#ffffff" },
+      { id: "WOL", name: "وولفرهامبتون", primary: "#f59e0b", secondary: "#0f172a" },
+      { id: "LEI", name: "ليستر سيتي", primary: "#1d4ed8", secondary: "#facc15" },
+      { id: "IPS", name: "إيبسويتش تاون", primary: "#2563eb", secondary: "#ffffff" },
+      { id: "SOU", name: "ساوثهامبتون", primary: "#dc2626", secondary: "#ffffff" }
+    ];
+
+    const INITIAL_PLAYERS = [
+      { id: "p1", name: "ديفيد رايا", club: "ARS", pos: "GK", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p2", name: "ويليام ساليبا", club: "ARS", pos: "DEF", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p3", name: "غابرييل ماغالهايس", club: "ARS", pos: "DEF", price: 6.0, gwPts: 0, totalPts: 0 },
+      { id: "p4", name: "مارتن أوديغارد", club: "ARS", pos: "MID", price: 8.5, gwPts: 0, totalPts: 0 },
+      { id: "p5", name: "بوكايو ساكا", club: "ARS", pos: "FWD", price: 10.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p6", name: "إيدرسون مورايش", club: "MCI", pos: "GK", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p7", name: "يوشكو غفارديول", club: "MCI", pos: "DEF", price: 6.0, gwPts: 0, totalPts: 0 },
+      { id: "p8", name: "رودري هيرنانديز", club: "MCI", pos: "MID", price: 7.5, gwPts: 0, totalPts: 0 },
+      { id: "p9", name: "فيل فودين", club: "MCI", pos: "MID", price: 9.5, gwPts: 0, totalPts: 0 },
+      { id: "p10", name: "إيرلينغ هالاند", club: "MCI", pos: "FWD", price: 14.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p11", name: "أليسون بيكر", club: "LIV", pos: "GK", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p12", name: "فيرجيل فان دايك", club: "LIV", pos: "DEF", price: 6.0, gwPts: 0, totalPts: 0 },
+      { id: "p13", name: "أليكسيس ماك أليستر", club: "LIV", pos: "MID", price: 7.0, gwPts: 0, totalPts: 0 },
+      { id: "p14", name: "محمد صلاح", club: "LIV", pos: "FWD", price: 12.5, gwPts: 0, totalPts: 0 },
+      { id: "p15", name: "لويس دياز", club: "LIV", pos: "FWD", price: 8.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p16", name: "روبرت سانشيز", club: "CHE", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p17", name: "ليفي كولويل", club: "CHE", pos: "DEF", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p18", name: "كول بالمر", club: "CHE", pos: "MID", price: 10.5, gwPts: 0, totalPts: 0 },
+      { id: "p19", name: "إنزو فيرنانديز", club: "CHE", pos: "MID", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p20", name: "نيكولاس جاكسون", club: "CHE", pos: "FWD", price: 7.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p21", name: "أندريه أونانا", club: "MUN", pos: "GK", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p22", name: "ليساندرو مارتينيز", club: "MUN", pos: "DEF", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p23", name: "برونو فيرنانديز", club: "MUN", pos: "MID", price: 8.5, gwPts: 0, totalPts: 0 },
+      { id: "p24", name: "أماد ديالو", club: "MUN", pos: "MID", price: 6.0, gwPts: 0, totalPts: 0 },
+      { id: "p25", name: "راسموس هويلوند", club: "MUN", pos: "FWD", price: 7.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p26", name: "نيك بوب", club: "NEW", pos: "GK", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p27", name: "لويس هول", club: "NEW", pos: "DEF", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p28", name: "برونو غيماريش", club: "NEW", pos: "MID", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p29", name: "أنتوني غوردون", club: "NEW", pos: "MID", price: 7.5, gwPts: 0, totalPts: 0 },
+      { id: "p30", name: "ألكسندر إيزاك", club: "NEW", pos: "FWD", price: 9.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p31", name: "غوليلمو فيكاريو", club: "TOT", pos: "GK", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p32", name: "بيدرو بورو", club: "TOT", pos: "DEF", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p33", name: "جيمس ماديسون", club: "TOT", pos: "MID", price: 7.5, gwPts: 0, totalPts: 0 },
+      { id: "p34", name: "ديان كولوسيفسكي", club: "TOT", pos: "MID", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p35", name: "دومينيك سولانكي", club: "TOT", pos: "FWD", price: 7.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p36", name: "إيميليانو مارتينيز", club: "AVL", pos: "GK", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p37", name: "إزري كونسا", club: "AVL", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p38", name: "مورغان روجرز", club: "AVL", pos: "MID", price: 6.0, gwPts: 0, totalPts: 0 },
+      { id: "p39", name: "يوري تيليمانس", club: "AVL", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p40", name: "أولي واتكينز", club: "AVL", pos: "FWD", price: 8.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p41", name: "بارت فيربروخن", club: "BHA", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p42", name: "يان بول فان هيك", club: "BHA", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p43", name: "كارلوس باليبا", club: "BHA", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p44", name: "كاورو ميتوما", club: "BHA", pos: "MID", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p45", name: "جواو بيدرو", club: "BHA", pos: "FWD", price: 6.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p46", name: "ألفونس أريولا", club: "WHU", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p47", name: "ماكس كيلمان", club: "WHU", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p48", name: "لوكاس باكيتا", club: "WHU", pos: "MID", price: 6.0, gwPts: 0, totalPts: 0 },
+      { id: "p49", name: "جارود بوين", club: "WHU", pos: "FWD", price: 7.5, gwPts: 0, totalPts: 0 },
+      { id: "p50", name: "محمد قدوس", club: "WHU", pos: "MID", price: 6.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p51", name: "دين هندرسون", club: "CRY", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p52", name: "مارك غيهي", club: "CRY", pos: "DEF", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p53", name: "إيبيريشي إيزي", club: "CRY", pos: "MID", price: 7.0, gwPts: 0, totalPts: 0 },
+      { id: "p54", name: "آدم وارتون", club: "CRY", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p55", name: "جان فيليب ماتيتا", club: "CRY", pos: "FWD", price: 7.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p56", name: "جوردان بيكفورد", club: "EVE", pos: "GK", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p57", name: "جاراد برانثويت", club: "EVE", pos: "DEF", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p58", name: "دوايت ماكنيل", club: "EVE", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p59", name: "إليمان ندياي", club: "EVE", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p60", name: "دومينيك كالفيرت لوين", club: "EVE", pos: "FWD", price: 6.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p61", name: "بيرند لينو", club: "FUL", pos: "GK", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p62", name: "أنتوني روبنسون", club: "FUL", pos: "DEF", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p63", name: "أليكس إيووبي", club: "FUL", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p64", name: "إيميل سميث رو", club: "FUL", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p65", name: "راؤول خيمينيز", club: "FUL", pos: "FWD", price: 5.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p66", name: "كيبا أريزابالاغا", club: "BOU", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p67", name: "ميلوش كيركيز", club: "BOU", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p68", name: "أنطوان سيمينيو", club: "BOU", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p69", name: "جاستن كلويفرت", club: "BOU", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p70", name: "إيفانيلسون", club: "BOU", pos: "FWD", price: 6.0, gwPts: 0, totalPts: 0 },
+
+      { id: "p71", name: "مارك فليكن", club: "BRE", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p72", name: "ناثان كولينز", club: "BRE", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p73", name: "بريان مبيومو", club: "BRE", pos: "FWD", price: 7.5, gwPts: 0, totalPts: 0 },
+      { id: "p74", name: "ميكيل دامسغارد", club: "BRE", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p75", name: "يوان ويسا", club: "BRE", pos: "FWD", price: 6.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p76", name: "ماتز سيلس", club: "NFO", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p77", name: "موريلو سانتياغو", club: "NFO", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p78", name: "مورغان غيبس وايت", club: "NFO", pos: "MID", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p79", name: "كالوم هودسون أودوي", club: "NFO", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p80", name: "كريس وود", club: "NFO", pos: "FWD", price: 6.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p81", name: "جوزيه سا", club: "WOL", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p82", name: "ريان آيت نوري", club: "WOL", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p83", name: "جواو غوميز", club: "WOL", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p84", name: "ماتيوس كونيا", club: "WOL", pos: "FWD", price: 6.5, gwPts: 0, totalPts: 0 },
+      { id: "p85", name: "يورغن ستراند لارسن", club: "WOL", pos: "FWD", price: 5.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p86", name: "مادس هيرمانسن", club: "LEI", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p87", name: "ووت فايس", club: "LEI", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p88", name: "بيلال الخنوس", club: "LEI", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p89", name: "عبد الفتاح عيسى فاتاو", club: "LEI", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p90", name: "جيمي فاردي", club: "LEI", pos: "FWD", price: 5.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p91", name: "أريانيت موريتش", club: "IPS", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p92", name: "ليف ديفيس", club: "IPS", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p93", name: "أوماري هاتشينسون", club: "IPS", pos: "MID", price: 5.5, gwPts: 0, totalPts: 0 },
+      { id: "p94", name: "سام مرسي", club: "IPS", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p95", name: "ليام ديلاب", club: "IPS", pos: "FWD", price: 5.5, gwPts: 0, totalPts: 0 },
+
+      { id: "p96", name: "آرون رامسديل", club: "SOU", pos: "GK", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p97", name: "تايلور هاروود بيليس", club: "SOU", pos: "DEF", price: 4.5, gwPts: 0, totalPts: 0 },
+      { id: "p98", name: "ماتيوس فيرنانديز", club: "SOU", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p99", name: "تايلر ديبلينغ", club: "SOU", pos: "MID", price: 5.0, gwPts: 0, totalPts: 0 },
+      { id: "p100", name: "آدم أرمسترونغ", club: "SOU", pos: "FWD", price: 5.5, gwPts: 0, totalPts: 0 }
+    ];
+
+    const FORMATIONS = {
+      "3-2-1": { GK: 1, DEF: 3, MID: 2, FWD: 1 },
+      "2-3-1": { GK: 1, DEF: 2, MID: 3, FWD: 1 },
+      "3-1-2": { GK: 1, DEF: 3, MID: 1, FWD: 2 }
+    };
+
+    const POS_AR = { GK: "حارس", DEF: "دفاع", MID: "وسط", FWD: "هجوم" };
+
+    const TAB_TO_GROUP = {
+      login: "login",
+      squad: "squad",
+      clubs: "clubs",
+      standings: "standings",
+      gameweek: "standings",
+      admin: "admin"
+    };
+
+    function createDefaultState() {
+      return {
+        gameweek: 1,
+        marketStatus: "OPEN",
+        adminPass: DEFAULT_ADMIN_PASS,
+        isAdminUnlocked: false,
+        currentManagerName: "",
+        activeTeamId: "team_1",
+        players: INITIAL_PLAYERS.map(p => ({ ...p })),
+        teams: [
+          {
+            id: "team_1",
+            name: "فريق القمة",
+            formation: "3-2-1",
+            starters: [],
+            bench: null,
+            captainId: null,
+            viceCaptainId: null,
+            gwPoints: 0,
+            totalPoints: 0
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players : base.players,
+          teams: Array.isArray(parsed.teams) && parsed.teams.length ? parsed.teams : base.teams
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    state.isAdminUnlocked = false;
+    let currentActiveTab = "squad";
+    let openNavGroupKey = null;
+
+    function closeAllNavGroups() {
+      openNavGroupKey = null;
+      document.querySelectorAll(".nav-dropdown").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".nav-group-btn").forEach(btn => btn.classList.remove("open"));
+    }
+
+    function toggleNavGroup(groupKey) {
+      const drop = document.getElementById(`nav-drop-${groupKey}`);
+      const btn = document.getElementById(`nav-btn-${groupKey}`);
+      const wasOpen = openNavGroupKey === groupKey && drop && !drop.classList.contains("hidden");
+      closeAllNavGroups();
+      if (!wasOpen && drop && btn) {
+        drop.classList.remove("hidden");
+        btn.classList.add("open");
+        openNavGroupKey = groupKey;
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".main-nav-bar")) {
+        closeAllNavGroups();
+      }
+    });
+
+    function navSelectTab(tabName) {
+      closeAllNavGroups();
+      selectTab(tabName);
+    }
+
+    function navFormation(fmt) {
+      closeAllNavGroups();
+      selectTab("squad");
+      changeFormation(fmt);
+    }
+
+    function navCreateTeam() {
+      closeAllNavGroups();
+      createNewMemberTeam();
+    }
+
+    function navFilterPos(pos) {
+      closeAllNavGroups();
+      selectTab("squad");
+      document.getElementById("filterPosSelect").value = pos;
+      renderPlayersCatalog();
+    }
+
+    function navApplyGw() {
+      closeAllNavGroups();
+      if (!state.isAdminUnlocked) {
+        selectTab("admin");
+        showToast("أدخل كلمة السر في لوحة الإشراف لتوزيع النقاط");
+        return;
+      }
+      selectTab("gameweek");
+      applyGameweekPointsToAllTeams();
+    }
+
+    function navMemberMode() {
+      closeAllNavGroups();
+      switchToMemberMode();
+    }
+
+    function navGoAdminGate() {
+      closeAllNavGroups();
+      selectTab("admin");
+    }
+
+    function navLockGateAgain() {
+      closeAllNavGroups();
+      lockSiteGateAgain();
+    }
+
+    function syncActiveNavGroup(tabName) {
+      currentActiveTab = tabName;
+      const activeGroup = TAB_TO_GROUP[tabName] || "squad";
+      document.querySelectorAll(".nav-group-btn").forEach(btn => {
+        btn.classList.toggle("active-group", btn.id === `nav-btn-${activeGroup}`);
+      });
+    }
+
+    function saveState() {
+      const toPersist = { ...state, isAdminUnlocked: false };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toPersist));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getClub(clubId) {
+      return CLUBS.find(c => c.id === clubId) || CLUBS[0];
+    }
+
+    function getPlayer(playerId) {
+      return state.players.find(p => p.id === playerId) || null;
+    }
+
+    function getActiveTeam() {
+      let team = state.teams.find(t => t.id === state.activeTeamId);
+      if (!team) {
+        team = state.teams[0];
+        state.activeTeamId = team.id;
+      }
+      if (!Array.isArray(team.starters)) team.starters = [];
+      if (team.bench === undefined) team.bench = null;
+      return team;
+    }
+
+    function clubBadgeSVG(clubId, size = 26) {
+      const c = getClub(clubId);
+      return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" style="flex-shrink:0;" aria-hidden="true">
+        <path d="M16 2L27 6.5V16C27 22.8 22.3 27.6 16 30C9.7 27.6 5 22.8 5 16V6.5L16 2Z" fill="${c.primary}" stroke="${c.secondary}" stroke-width="2"/>
+        <text x="16" y="19" text-anchor="middle" fill="${c.secondary}" font-size="9" font-weight="900" font-family="Cairo, sans-serif">${c.id}</text>
+      </svg>`;
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2);
+      return (parts[0][0] + (parts[1][0] || "")).toUpperCase();
+    }
+
+    function selectTab(tabName) {
+      syncActiveNavGroup(tabName);
+      document.querySelectorAll(".tab-content").forEach(sec => {
+        sec.classList.toggle("hidden", sec.id !== `tab-${tabName}`);
+      });
+      renderAll();
+    }
+
+    function openAdminSection() {
+      selectTab("admin");
+    }
+
+    function switchToMemberMode() {
+      state.isAdminUnlocked = false;
+      updateModeUI();
+      selectTab("squad");
+      showToast("تم الانتقال إلى وضع العضو");
+    }
+
+    function renderLoginScreen() {
+      const uEl = document.getElementById("loginCurrentUserLabel");
+      const rEl = document.getElementById("loginCurrentRoleLabel");
+      const gEl = document.getElementById("loginGwLabel");
+      const nameInp = document.getElementById("loginManagerNameInput");
+      if (uEl) uEl.textContent = state.currentManagerName || "ضيف / عضو";
+      if (rEl) rEl.textContent = state.isAdminUnlocked ? "وضع الإشراف" : "وضع العضو";
+      if (gEl) gEl.textContent = `الجولة ${state.gameweek}`;
+      if (nameInp && !nameInp.value && state.currentManagerName) {
+        nameInp.value = state.currentManagerName;
+      }
+    }
+
+    function submitLoginScreen() {
+      const nameInp = document.getElementById("loginManagerNameInput");
+      const passInp = document.getElementById("loginPassInput");
+      const managerName = nameInp ? nameInp.value.trim() : "";
+      const passVal = passInp ? passInp.value : "";
+
+      if (managerName) {
+        state.currentManagerName = managerName;
+        const team = getActiveTeam();
+        if (team && team.name === "فريق القمة") {
+          team.name = `فريق ${managerName}`;
+        }
+      }
+
+      if (passVal.trim()) {
+        if (passVal === state.adminPass) {
+          state.isAdminUnlocked = true;
+          if (passInp) passInp.value = "";
+          saveState();
+          updateModeUI();
+          selectTab("admin");
+          showToast("تم تسجيل الدخول كمشرف");
+          return;
+        } else {
+          showToast("كلمة سر المشرف غير صحيحة");
+          return;
+        }
+      }
+
+      state.isAdminUnlocked = false;
+      saveState();
+      updateModeUI();
+      selectTab("squad");
+      showToast(managerName ? `أهلاً بك يا ${managerName}` : "تم الدخول كعضو");
+    }
+
+    function updateModeUI() {
+      const badge = document.getElementById("modeBadge");
+      const btnMember = document.getElementById("btnSwitchToMember");
+      const gateBox = document.getElementById("adminGateBox");
+      const controlsBox = document.getElementById("adminControlsBox");
+      const btnApplyGw = document.getElementById("btnApplyGwPoints");
+      const gwNotice = document.getElementById("gwLockedNotice");
+
+      if (state.isAdminUnlocked) {
+        badge.textContent = state.currentManagerName ? `وضع الإشراف • ${state.currentManagerName}` : "وضع الإشراف";
+        badge.classList.add("admin-active");
+        btnMember.classList.remove("hidden");
+        gateBox.classList.add("hidden");
+        controlsBox.classList.remove("hidden");
+        btnApplyGw.classList.remove("hidden");
+        gwNotice.classList.add("hidden");
+      } else {
+        badge.textContent = state.currentManagerName ? `وضع العضو • ${state.currentManagerName}` : "وضع العضو";
+        badge.classList.remove("admin-active");
+        btnMember.classList.add("hidden");
+        gateBox.classList.remove("hidden");
+        controlsBox.classList.add("hidden");
+        btnApplyGw.classList.add("hidden");
+        gwNotice.classList.remove("hidden");
+      }
+      renderLoginScreen();
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById("adminPassInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function unlockAdmin() {
+      const inp = document.getElementById("adminPassInput");
+      if (inp.value === state.adminPass) {
+        state.isAdminUnlocked = true;
+        inp.value = "";
+        updateModeUI();
+        renderAll();
+        showToast("تم فتح لوحة الإشراف");
+      } else {
+        showToast("كلمة السر غير صحيحة");
+      }
+    }
+
+    function changeFormation(newFormation) {
+      if (!FORMATIONS[newFormation]) return;
+      const team = getActiveTeam();
+      team.formation = newFormation;
+      const limits = FORMATIONS[newFormation];
+
+      const keptStarters = [];
+      const currentCounts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+
+      for (const pid of team.starters) {
+        const p = getPlayer(pid);
+        if (!p) continue;
+        if (currentCounts[p.pos] < limits[p.pos]) {
+          keptStarters.push(pid);
+          currentCounts[p.pos]++;
+        } else if (!team.bench) {
+          team.bench = pid;
+        }
+      }
+
+      team.starters = keptStarters;
+      saveState();
+      renderSquad();
+      showToast(`تم تغيير الخطة إلى ${newFormation}`);
+    }
+
+    function getAllSquadIds(team) {
+      const ids = [...team.starters];
+      if (team.bench) ids.push(team.bench);
+      return ids;
+    }
+
+    function addPlayerToSquad(playerId) {
+      const team = getActiveTeam();
+      const player = getPlayer(playerId);
+      if (!player) return;
+
+      const allIds = getAllSquadIds(team);
+      if (allIds.includes(playerId)) {
+        showToast("اللاعب موجود مسبقاً في التشكيلة");
+        return;
+      }
+      if (allIds.length >= 8) {
+        showToast("الحد الأقصى هو 8 لاعبين (7 أساسيين + 1 احتياط)");
+        return;
+      }
+
+      const clubCount = allIds.map(getPlayer).filter(Boolean).filter(p => p.club === player.club).length;
+      if (clubCount >= 3) {
+        showToast("الحد الأقصى 3 لاعبين من نفس النادي");
+        return;
+      }
+
+      const currentSpent = allIds.map(getPlayer).filter(Boolean).reduce((s, p) => s + p.price, 0);
+      if (currentSpent + player.price > 100.0) {
+        showToast("الميزانية المتبقية لا تكفي للتعاقد مع هذا اللاعب");
+        return;
+      }
+
+      const limits = FORMATIONS[team.formation] || FORMATIONS["3-2-1"];
+      const startersPlayers = team.starters.map(getPlayer).filter(Boolean);
+      const posCount = startersPlayers.filter(p => p.pos === player.pos).length;
+
+      if (team.starters.length < 7 && posCount < limits[player.pos]) {
+        team.starters.push(playerId);
+        if (!team.captainId) team.captainId = playerId;
+        else if (!team.viceCaptainId && team.captainId !== playerId) team.viceCaptainId = playerId;
+        showToast(`تمت إضافة ${player.name} للأساسيين`);
+      } else if (!team.bench) {
+        team.bench = playerId;
+        showToast(`تمت إضافة ${player.name} كـ لاعب احتياط وحيد`);
+      } else {
+        showToast(`المركز ${POS_AR[player.pos]} مكتمل في الخطة الحالية والاحتياط مشغول`);
+        return;
+      }
+
+      saveState();
+      renderSquad();
+    }
+
+    function removePlayerFromSquad(playerId) {
+      const team = getActiveTeam();
+      team.starters = team.starters.filter(id => id !== playerId);
+      if (team.bench === playerId) team.bench = null;
+      if (team.captainId === playerId) team.captainId = team.starters[0] || null;
+      if (team.viceCaptainId === playerId) team.viceCaptainId = null;
+      saveState();
+      renderSquad();
+      showToast("تم استبعاد اللاعب من التشكيلة");
+    }
+
+    function swapStarterAndBench(starterId) {
+      const team = getActiveTeam();
+      if (!team.bench) {
+        showToast("لا يوجد لاعب في خانة الاحتياط للتبديل معه");
+        return;
+      }
+      const starter = getPlayer(starterId);
+      const benchPlayer = getPlayer(team.bench);
+      if (!starter || !benchPlayer) return;
+
+      const limits = FORMATIONS[team.formation];
+      const otherStarters = team.starters.filter(id => id !== starterId).map(getPlayer).filter(Boolean);
+      const benchPosCount = otherStarters.filter(p => p.pos === benchPlayer.pos).length;
+
+      if (benchPosCount >= limits[benchPlayer.pos]) {
+        showToast(`لا يسمح بزيادة عدد لاعبي ${POS_AR[benchPlayer.pos]} في خطة ${team.formation}`);
+        return;
+      }
+
+      const idx = team.starters.indexOf(starterId);
+      const oldBench = team.bench;
+      team.starters[idx] = oldBench;
+      team.bench = starterId;
+
+      if (team.captainId === starterId) team.captainId = oldBench;
+      saveState();
+      renderSquad();
+      showToast(`تم تبديل ${starter.name} مع الاحتياط ${benchPlayer.name}`);
+    }
+
+    function setCaptain(playerId) {
+      const team = getActiveTeam();
+      if (!team.starters.includes(playerId)) {
+        showToast("يجب اختيار الكابتن من بين اللاعبين الأساسيين في الملعب");
+        return;
+      }
+      if (team.viceCaptainId === playerId) team.viceCaptainId = null;
+      team.captainId = playerId;
+      saveState();
+      renderSquad();
+      showToast(`تم تعيين ${getPlayer(playerId).name} قائداً (C)`);
+    }
+
+    function setViceCaptain(playerId) {
+      const team = getActiveTeam();
+      if (!team.starters.includes(playerId)) {
+        showToast("يجب اختيار نائب الكابتن من بين اللاعبين الأساسيين");
+        return;
+      }
+      if (team.captainId === playerId) {
+        showToast("اللاعب مختار بالفعل كقائد (C)");
+        return;
+      }
+      team.viceCaptainId = playerId;
+      saveState();
+      renderSquad();
+      showToast(`تم تعيين ${getPlayer(playerId).name} نائباً للقائد (VC)`);
+    }
+
+    function setCaptainFromSelect(val) {
+      const team = getActiveTeam();
+      team.captainId = val || null;
+      if (team.viceCaptainId === team.captainId) team.viceCaptainId = null;
+      saveState();
+      renderSquad();
+    }
+
+    function setViceCaptainFromSelect(val) {
+      const team = getActiveTeam();
+      team.viceCaptainId = val || null;
+      saveState();
+      renderSquad();
+    }
+
+    function saveCurrentTeam() {
+      const team = getActiveTeam();
+      const nameVal = document.getElementById("teamNameInput").value.trim();
+      if (nameVal) team.name = nameVal;
+      saveState();
+      renderStandings();
+      showToast(`تم حفظ فريق "${team.name}"`);
+    }
+
+    function clearCurrentTeam() {
+      const team = getActiveTeam();
+      team.starters = [];
+      team.bench = null;
+      team.captainId = null;
+      team.viceCaptainId = null;
+      saveState();
+      renderSquad();
+      showToast("تم تفريغ التشكيلة");
+    }
+
+    function createNewMemberTeam() {
+      const idx = state.teams.length + 1;
+      const newTeam = {
+        id: "team_" + Date.now(),
+        name: `فريق ${idx}`,
+        formation: "3-2-1",
+        starters: [],
+        bench: null,
+        captainId: null,
+        viceCaptainId: null,
+        gwPoints: 0,
+        totalPoints: 0
+      };
+      state.teams.push(newTeam);
+      state.activeTeamId = newTeam.id;
+      saveState();
+      renderAll();
+      selectTab("squad");
+      showToast(`تم إنشاء ${newTeam.name}`);
+    }
+
+    function switchActiveTeam(teamId) {
+      state.activeTeamId = teamId;
+      saveState();
+      renderAll();
+    }
+
+    function editTeamFromStandings(teamId) {
+      state.activeTeamId = teamId;
+      saveState();
+      selectTab("squad");
+    }
+
+    function renderSquad() {
+      const team = getActiveTeam();
+      document.getElementById("teamNameInput").value = team.name;
+      document.getElementById("formationSelect").value = team.formation;
+
+      const allIds = getAllSquadIds(team);
+      const allPlayers = allIds.map(getPlayer).filter(Boolean);
+      const spent = allPlayers.reduce((sum, p) => sum + p.price, 0);
+      const remaining = Math.max(0, 100 - spent).toFixed(1);
+
+      document.getElementById("statCount").textContent = `${allPlayers.length} / 8`;
+      document.getElementById("statStarters").textContent = `${team.starters.length} / 7`;
+      document.getElementById("statBench").textContent = `${team.bench ? 1 : 0} / 1`;
+      document.getElementById("statBudget").textContent = `${remaining}m`;
+      document.getElementById("statGwPoints").textContent = `${team.gwPoints || 0}`;
+
+      const capSel = document.getElementById("captainSelect");
+      const vcSel = document.getElementById("viceCaptainSelect");
+      const starterObjs = team.starters.map(getPlayer).filter(Boolean);
+
+      capSel.innerHTML = `<option value="">-- اختر القائد (C) --</option>` +
+        starterObjs.map(p => `<option value="${p.id}" ${team.captainId === p.id ? "selected" : ""}>${p.name} (${POS_AR[p.pos]})</option>`).join("");
+
+      vcSel.innerHTML = `<option value="">-- اختر نائب القائد (VC) --</option>` +
+        starterObjs
+          .filter(p => p.id !== team.captainId)
+          .map(p => `<option value="${p.id}" ${team.viceCaptainId === p.id ? "selected" : ""}>${p.name} (${POS_AR[p.pos]})</option>`).join("");
+
+      const limits = FORMATIONS[team.formation] || FORMATIONS["3-2-1"];
+      const pitchEl = document.getElementById("pitchArea");
+      const posOrder = [
+        { key: "FWD", label: "خط الهجوم" },
+        { key: "MID", label: "خط الوسط" },
+        { key: "DEF", label: "خط الدفاع" },
+        { key: "GK", label: "حراسة المرمى" }
+      ];
+
+      pitchEl.innerHTML = posOrder.map(line => {
+        const countNeeded = limits[line.key];
+        const matched = starterObjs.filter(p => p.pos === line.key);
+        const cardsHtml = [];
+        for (let i = 0; i < countNeeded; i++) {
+          const pl = matched[i] || null;
+          if (pl) {
+            const club = getClub(pl.club);
+            const isC = team.captainId === pl.id;
+            const isVC = team.viceCaptainId === pl.id;
+            cardsHtml.push(`
+              <div class="slot-card filled">
+                ${isC ? `<span class="c-vc-tag tag-c" title="القائد (2x)">C</span>` : ""}
+                ${isVC ? `<span class="c-vc-tag tag-vc" title="نائب القائد">VC</span>` : ""}
+                <div class="slot-badge-role">${POS_AR[pl.pos]} • ${pl.gwPts}ن</div>
+                <div class="avatar-box" style="background-color:${club.primary}; color:${club.secondary};">${getInitials(pl.name)}</div>
+                <div class="slot-name" title="${pl.name}">${pl.name}</div>
+                <div class="slot-meta">${club.name} • ${pl.price.toFixed(1)}m</div>
+                <div class="slot-actions">
+                  <button class="btn btn-sky btn-sm" title="تعيين قائد" onclick="setCaptain('${pl.id}')">C</button>
+                  <button class="btn btn-outline btn-sm" title="تعيين نائب قائد" onclick="setViceCaptain('${pl.id}')">VC</button>
+                  <button class="btn btn-outline btn-sm" title="تبديل مع الاحتياط" onclick="swapStarterAndBench('${pl.id}')">⇄</button>
+                  <button class="btn btn-red btn-sm" title="حذف" onclick="removePlayerFromSquad('${pl.id}')">×</button>
+                </div>
+              </div>
+            `);
+          } else {
+            cardsHtml.push(`
+              <div class="slot-card">
+                <div class="slot-badge-role">${POS_AR[line.key]}</div>
+                <div class="avatar-box" style="background-color:#e0f2fe; color:#0369a1;">+</div>
+                <div class="slot-name" style="color:var(--text-muted);">مقعد شاغر</div>
+                <div class="slot-meta">${line.label}</div>
+              </div>
+            `);
+          }
+        }
+        return `<div class="pitch-line">${cardsHtml.join("")}</div>`;
+      }).join("");
+
+      const benchEl = document.getElementById("benchArea");
+      const benchPlayer = team.bench ? getPlayer(team.bench) : null;
+      if (benchPlayer) {
+        const bClub = getClub(benchPlayer.club);
+        benchEl.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="avatar-box" style="margin:0; background-color:${bClub.primary}; color:${bClub.secondary};">${getInitials(benchPlayer.name)}</div>
+            <div>
+              <div class="bench-title">اللاعب الاحتياط (1 من 1): ${benchPlayer.name}</div>
+              <div class="bench-sub">${POS_AR[benchPlayer.pos]} • ${bClub.name} • ${benchPlayer.price.toFixed(1)}m • نقاطه الحالية: ${benchPlayer.gwPts} (يدخل تلقائياً عند غياب أساسي)</div>
+            </div>
+          </div>
+          <button class="btn btn-red btn-sm" onclick="removePlayerFromSquad('${benchPlayer.id}')">إزالة الاحتياط</button>
+        `;
+      } else {
+        benchEl.innerHTML = `
+          <div>
+            <div class="bench-title">اللاعب الاحتياط (0 من 1)</div>
+            <div class="bench-sub">يتبقى لاعب احتياط واحد فقط من أصل 8 لاعبين؛ اختره من القائمة الجانبية بعد اكتمال الأساسيين.</div>
+          </div>
+        `;
+      }
+
+      renderPlayersCatalog();
+    }
+
+    function renderPlayersCatalog() {
+      const team = getActiveTeam();
+      const selectedIds = new Set(getAllSquadIds(team));
+      const q = (document.getElementById("searchPlayerInput").value || "").trim().toLowerCase();
+      const posF = document.getElementById("filterPosSelect").value;
+      const clubF = document.getElementById("filterClubSelect").value;
+
+      const filtered = state.players.filter(p => {
+        const club = getClub(p.club);
+        const matchPos = posF === "ALL" || p.pos === posF;
+        const matchClub = clubF === "ALL" || p.club === clubF;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || club.name.toLowerCase().includes(q) || club.id.toLowerCase().includes(q);
+        return matchPos && matchClub && matchQ;
+      });
+
+      document.getElementById("catalogCountLabel").textContent = `${filtered.length} لاعب`;
+
+      const listEl = document.getElementById("playersCatalogList");
+      listEl.innerHTML = filtered.map(p => {
+        const club = getClub(p.club);
+        const isPicked = selectedIds.has(p.id);
+        return `
+          <div class="player-row">
+            <div class="player-info">
+              ${clubBadgeSVG(p.club, 30)}
+              <div>
+                <div class="player-name">${p.name}</div>
+                <div class="player-sub">
+                  <span class="badge-pos">${POS_AR[p.pos]}</span>
+                  <span>${club.name}</span>
+                  <span class="pts-tag">جولة: ${p.gwPts}ن</span>
+                </div>
+              </div>
+            </div>
+            <div class="player-right">
+              <span class="price-tag">${p.price.toFixed(1)}m</span>
+              ${
+                isPicked
+                  ? `<button class="btn btn-red btn-sm" onclick="removePlayerFromSquad('${p.id}')">إزالة</button>`
+                  : `<button class="btn btn-green btn-sm" onclick="addPlayerToSquad('${p.id}')">+ إضافة</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStandings() {
+      const sel = document.getElementById("activeTeamSelect");
+      sel.innerHTML = state.teams.map(t => `<option value="${t.id}" ${t.id === state.activeTeamId ? "selected" : ""}>${t.name}</option>`).join("");
+
+      const sorted = [...state.teams].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0) || (b.gwPoints || 0) - (a.gwPoints || 0));
+      const tbody = document.getElementById("standingsBody");
+
+      tbody.innerHTML = sorted.map((t, idx) => {
+        const cap = getPlayer(t.captainId);
+        const bench = getPlayer(t.bench);
+        return `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td><strong style="color:var(--title-sky);">${t.name}</strong></td>
+            <td>${t.formation}</td>
+            <td>${cap ? cap.name : "-"}</td>
+            <td>${bench ? bench.name : "-"}</td>
+            <td><strong>${t.gwPoints || 0}</strong></td>
+            <td><strong style="color:var(--title-sky-bright);">${t.totalPoints || 0}</strong></td>
+            <td><button class="btn btn-outline btn-sm" onclick="editTeamFromStandings('${t.id}')">فتح الفريق</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderClubs() {
+      const grid = document.getElementById("clubsGrid");
+      grid.innerHTML = CLUBS.map(club => {
+        const cPlayers = state.players.filter(p => p.club === club.id);
+        return `
+          <div class="club-card">
+            <div class="club-head">
+              ${clubBadgeSVG(club.id, 38)}
+              <div>
+                <div class="club-name">${club.name}</div>
+                <div class="panel-desc">${cPlayers.length} لاعبين بارزين</div>
+              </div>
+            </div>
+            <div class="club-players-mini">
+              ${cPlayers.map(p => `
+                <div class="mini-p">
+                  <span><strong>${p.name}</strong> <span class="panel-desc">(${POS_AR[p.pos]})</span></span>
+                  <span style="display:flex; align-items:center; gap:6px;">
+                    <span style="color:var(--title-sky); font-weight:700;">${p.price.toFixed(1)}m</span>
+                    <button class="btn btn-green btn-sm" onclick="addPlayerToSquad('${p.id}'); selectTab('squad');">+</button>
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setPlayerGwPoints(playerId, newPts) {
+      if (!state.isAdminUnlocked) return;
+      const p = getPlayer(playerId);
+      if (!p) return;
+      const val = parseInt(newPts, 10);
+      p.gwPts = Number.isNaN(val) ? 0 : val;
+      saveState();
+      renderGameweekTable();
+    }
+
+    function applyGameweekPointsToAllTeams() {
+      if (!state.isAdminUnlocked) {
+        showToast("صلاحية الإشراف مطلوبة لتوزيع النقاط");
+        return;
+      }
+
+      state.players.forEach(p => {
+        p.totalPts = (p.totalPts || 0) + (p.gwPts || 0);
+      });
+
+      state.teams.forEach(team => {
+        const starters = (team.starters || []).map(getPlayer).filter(Boolean);
+        const bench = team.bench ? getPlayer(team.bench) : null;
+
+        let activeCapId = team.captainId;
+        const capPlayer = getPlayer(team.captainId);
+        const vcPlayer = getPlayer(team.viceCaptainId);
+
+        if ((!capPlayer || (capPlayer.gwPts || 0) === 0) && vcPlayer && (vcPlayer.gwPts || 0) > 0) {
+          activeCapId = vcPlayer.id;
+        }
+
+        let gwTotal = 0;
+        let hadAbsentStarter = false;
+
+        starters.forEach(st => {
+          const pts = st.gwPts || 0;
+          if (pts === 0) hadAbsentStarter = true;
+          const mult = st.id === activeCapId ? 2 : 1;
+          gwTotal += pts * mult;
+        });
+
+        if (hadAbsentStarter && bench && (bench.gwPts || 0) > 0) {
+          const benchMult = bench.id === activeCapId ? 2 : 1;
+          gwTotal += (bench.gwPts || 0) * benchMult;
+        }
+
+        team.gwPoints = gwTotal;
+        team.totalPoints = (team.totalPoints || 0) + gwTotal;
+      });
+
+      saveState();
+      renderAll();
+      showToast(`تم توزيع نقاط الجولة ${state.gameweek} على جميع الفرق`);
+    }
+
+    function renderGameweekTable() {
+      document.getElementById("gwTitleHeading").textContent = `محرك نقاط نهاية الجولة (${state.gameweek})`;
+      const q = (document.getElementById("gwSearchInput").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("gameweekBody");
+
+      const list = state.players.filter(p => {
+        const c = getClub(p.club);
+        return !q || p.name.toLowerCase().includes(q) || c.name.toLowerCase().includes(q);
+      });
+
+      tbody.innerHTML = list.map(p => {
+        const c = getClub(p.club);
+        const ptsCell = state.isAdminUnlocked
+          ? `<input type="number" value="${p.gwPts}" style="width:82px;" onchange="setPlayerGwPoints('${p.id}', this.value)" />`
+          : `<strong>${p.gwPts}</strong>`;
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${clubBadgeSVG(p.club, 24)}
+                <strong>${p.name}</strong>
+              </div>
+            </td>
+            <td>${c.name}</td>
+            <td><span class="badge-pos">${POS_AR[p.pos]}</span></td>
+            <td>${p.price.toFixed(1)}m</td>
+            <td>${ptsCell}</td>
+            <td><strong style="color:var(--title-sky);">${p.totalPts || 0}</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateGameweekNumber() {
+      if (!state.isAdminUnlocked) return;
+      const val = parseInt(document.getElementById("adminGwNumberInput").value, 10);
+      if (!Number.isNaN(val) && val >= 1 && val <= 38) {
+        state.gameweek = val;
+        saveState();
+        renderAll();
+        showToast(`تم تحديث رقم الجولة إلى ${val}`);
+      }
+    }
+
+    function updateMarketStatus() {
+      if (!state.isAdminUnlocked) return;
+      state.marketStatus = document.getElementById("adminMarketSelect").value;
+      saveState();
+      showToast("تم تحديث حالة السوق");
+    }
+
+    function changeAdminPassword() {
+      if (!state.isAdminUnlocked) return;
+      const np = document.getElementById("newAdminPassInput").value.trim();
+      if (np.length < 4) {
+        showToast("أدخل كلمة سر بطول 4 أحرف على الأقل");
+        return;
+      }
+      state.adminPass = np;
+      document.getElementById("newAdminPassInput").value = "";
+      saveState();
+      showToast("تم تحديث كلمة سر الإشراف");
+    }
+
+    function saveTeamPointsDirect(teamId) {
+      if (!state.isAdminUnlocked) return;
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team) return;
+      const gwVal = parseInt(document.getElementById(`adm_gw_${teamId}`).value, 10);
+      const totVal = parseInt(document.getElementById(`adm_tot_${teamId}`).value, 10);
+      if (!Number.isNaN(gwVal)) team.gwPoints = gwVal;
+      if (!Number.isNaN(totVal)) team.totalPoints = totVal;
+      saveState();
+      renderStandings();
+      showToast(`تم حفظ نقاط فريق "${team.name}"`);
+    }
+
+    function resetLeagueDemo() {
+      if (!state.isAdminUnlocked) return;
+      const currentPass = state.adminPass;
+      state = createDefaultState();
+      state.adminPass = currentPass;
+      state.isAdminUnlocked = true;
+      saveState();
+      renderAll();
+      showToast("تمت إعادة ضبط بيانات الدوري");
+    }
+
+    function renderAdmin() {
+      if (!state.isAdminUnlocked) return;
+      document.getElementById("adminGwNumberInput").value = state.gameweek;
+      document.getElementById("adminMarketSelect").value = state.marketStatus;
+
+      const tbody = document.getElementById("adminTeamsBody");
+      tbody.innerHTML = state.teams.map(t => `
+        <tr>
+          <td><strong>${t.name}</strong></td>
+          <td><input id="adm_gw_${t.id}" type="number" value="${t.gwPoints || 0}" style="width:90px;" /></td>
+          <td><input id="adm_tot_${t.id}" type="number" value="${t.totalPoints || 0}" style="width:100px;" /></td>
+          <td><button class="btn btn-green btn-sm" onclick="saveTeamPointsDirect('${t.id}')">حفظ</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function populateClubFilter() {
+      const sel = document.getElementById("filterClubSelect");
+      sel.innerHTML = `<option value="ALL">كل الأندية (20)</option>` +
+        CLUBS.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    }
+
+    function renderAll() {
+      updateModeUI();
+      renderSquad();
+      renderStandings();
+      renderClubs();
+      renderGameweekTable();
+      renderAdmin();
+    }
+
+    // =========================================================================
+    // بوابة مفتاح الدخول المسبق (تظهر أولاً وتمنع الوصول إلى الموقع بدونها)
+    // =========================================================================
+    const SITE_ACCESS_KEY = "ML-2026-DEMO";
+    const SITE_GATE_SESSION_KEY = "masterleague_site_key_verified_v2";
+
+    function isSiteUnlocked() {
+      try {
+        return sessionStorage.getItem(SITE_GATE_SESSION_KEY) === SITE_ACCESS_KEY;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function lockSiteGateAgain() {
+      try {
+        sessionStorage.removeItem(SITE_GATE_SESSION_KEY);
+      } catch (e) {}
+      state.isAdminUnlocked = false;
+      applySiteGateState();
+      showToast("تم قفل بوابة المفتاح");
+    }
+
+    function applySiteGateState() {
+      const overlay = document.getElementById("entryGateOverlay");
+      const appRoot = document.getElementById("appRoot");
+      if (!overlay) return;
+      const unlocked = isSiteUnlocked();
+      if (unlocked) {
+        overlay.classList.add("hidden");
+        if (appRoot) {
+          appRoot.removeAttribute("aria-hidden");
+          appRoot.style.visibility = "visible";
+        }
+        document.body.style.overflow = "";
+      } else {
+        overlay.classList.remove("hidden");
+        overlay.style.display = "flex";
+        if (appRoot) {
+          appRoot.setAttribute("aria-hidden", "true");
+          appRoot.style.visibility = "hidden";
+        }
+        document.body.style.overflow = "hidden";
+      }
+    }
+
+    function toggleEntryKeyVisibility() {
+      const inp = document.getElementById("entryKeyInput");
+      if (!inp) return;
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function submitEntryKey() {
+      const inp = document.getElementById("entryKeyInput");
+      const err = document.getElementById("entryKeyError");
+      if (!inp) return;
+      const entered = inp.value.trim();
+      if (entered === SITE_ACCESS_KEY) {
+        try {
+          sessionStorage.setItem(SITE_GATE_SESSION_KEY, SITE_ACCESS_KEY);
+        } catch (e) {}
+        if (err) err.classList.add("hidden");
+        inp.value = "";
+        applySiteGateState();
+        showToast("تم فتح تطبيق MasterLeague بنجاح");
+      } else {
+        if (err) err.classList.remove("hidden");
+        inp.focus();
+      }
+    }
+
+    // حماية البوابة من إخفائها أو تجاوزها عبر أدوات المطور
+    const gateObserver = new MutationObserver(() => {
+      if (!isSiteUnlocked()) {
+        applySiteGateState();
+      }
+    });
+    gateObserver.observe(document.documentElement, {
+      attributes: true,
+      childList: true,
+      subtree: true
+    });
+
+    populateClubFilter();
+    renderAll();
+    applySiteGateState();
+  </script>
+</body>
+</html>
