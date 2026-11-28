@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MasterLeague — فانتازي الدوري الإنجليزي</title>
+  <style>
+    :root {
+      --bg: #f4f8ff;
+      --surface: #ffffff;
+      --primary: #0b4fd6;
+      --primary-dark: #07389c;
+      --primary-soft: #e6efff;
+      --text: #0f172a;
+      --muted: #52607a;
+      --border: #d7e3f7;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(11, 79, 214, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      background: #fff;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .btn-white:hover { background: var(--primary-soft); }
+
+    .btn-outline-white {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card h2, .card h3 {
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .players-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .player-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fcfdff;
+    }
+
+    .player-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+    }
+
+    th {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .msg.ok { background: #dcfce7; color: var(--success); }
+    .msg.err { background: #fee2e2; color: var(--danger); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>MasterLeague</span>
+        <span class="brand-badge" id="leagueCapBadge">50 Max</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline-white" id="langToggleBtn" type="button">English</button>
+        <span id="userBadge" class="pill" style="background:#fff;color:#0b4fd6;">غير مسجل</span>
+        <button class="btn btn-white hidden" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <div>
+        <strong id="gwLabel">الجولة الحالية: GW1</strong>
+        <span id="deadlineBadge" class="pill">السوق مفتوح</span>
+      </div>
+      <div id="syncStatus">جاهز للاتصال بـ Firebase</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="authTab" id="tabAuthBtn">الحساب والدخول</button>
+      <button class="tab-btn" data-tab="squadTab" id="tabSquadBtn">تشكيلتي</button>
+      <button class="tab-btn" data-tab="standingsTab" id="tabStandingsBtn">الترتيب العام</button>
+      <button class="tab-btn" data-tab="adminTab" id="tabAdminBtn">لوحة المشرف</button>
+    </div>
+
+    <section id="authTab" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="loginTitle">تسجيل الدخول</h2>
+          <div class="field">
+            <label id="loginEmailLabel">البريد الإلكتروني</label>
+            <input type="email" id="loginEmail" placeholder="player@example.com" />
+          </div>
+          <div class="field">
+            <label id="loginPassLabel">كلمة المرور</label>
+            <input type="password" id="loginPassword" placeholder="********" />
+          </div>
+          <button class="btn btn-primary" id="loginBtn" type="button">دخول</button>
+          <div id="authMsg"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="signupTitle">إنشاء حساب لاعب جديد</h2>
+          <div class="field">
+            <label id="teamNameLabel">اسم الفريق في الفانتازي</label>
+            <input type="text" id="teamNameInput" placeholder="مثال: Babylon Lions" />
+          </div>
+          <div class="field">
+            <label id="signupEmailLabel">البريد الإلكتروني</label>
+            <input type="email" id="signupEmail" placeholder="newplayer@example.com" />
+          </div>
+          <div class="field">
+            <label id="signupPassLabel">كلمة المرور (6 أحرف فأكثر)</label>
+            <input type="password" id="signupPassword" placeholder="********" />
+          </div>
+          <button class="btn btn-soft" id="signupBtn" type="button">إنشاء حساب</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="squadTab" class="tab-panel hidden">
+      <div class="card">
+        <h2 id="squadTitle">اختيار التشكيلة (حد أقصى 5 لاعبين في النسخة السريعة)</h2>
+        <p id="squadHint" style="color:var(--muted);margin-bottom:10px;">اختر لاعبيك واحفظ تشكيلتك في قاعدة البيانات.</p>
+        <div class="players-list" id="playersPool"></div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary" id="saveSquadBtn" type="button">حفظ التشكيلة</button>
+          <span id="selectedCountLabel" class="pill">المحدد: 0 / 5</span>
+        </div>
+        <div id="squadMsg"></div>
+      </div>
+    </section>
+
+    <section id="standingsTab" class="tab-panel hidden">
+      <div class="card">
+        <h2 id="standingsTitle">جدول ترتيب الدوري (حتى 50 لاعباً)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th id="colTeam">الفريق</th>
+                <th id="colGwPts">نقاط الجولة</th>
+                <th id="colTotalPts">المجموع</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody">
+              <tr><td colspan="4">جاري تحميل الترتيب...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminTab" class="tab-panel hidden">
+      <div class="card">
+        <h2 id="adminTitle">لوحة تحكم المشرف</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>رقم الجولة الحالية</label>
+            <input type="number" id="adminGwInput" value="1" min="1" max="38" />
+          </div>
+          <div class="field">
+            <label>حالة السوق (Deadline)</label>
+            <select id="adminDeadlineSelect">
+              <option value="open">مفتوح (Open)</option>
+              <option value="locked">مغلق (Locked)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="saveAdminSettingsBtn" type="button">حفظ إعدادات الجولة</button>
+        <div id="adminMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3>تحديث نقاط اللاعبين في الدوري</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الفريق</th>
+                <th>نقاط الجولة</th>
+                <th>المجموع الكلي</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAXKxof6yxmwLiU-8ZyzH0ygWe_Fv3dtqE",
+      authDomain: "masterleague-c57de.firebaseapp.com",
+      projectId: "masterleague-c57de",
+      storageBucket: "masterleague-c57de.firebasestorage.app",
+      messagingSenderId: "713799874048",
+      appId: "1:713799874048:web:1da079b9b6de6f8d238ae5",
+      measurementId: "G-MC70XBJWYB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const MAX_PLAYERS_IN_LEAGUE = 50;
+    const SQUAD_LIMIT = 5;
+
+    const SAMPLE_PLAYERS = [
+      { id: "salah", name: "Mohamed Salah", club: "LIV", pos: "FWD" },
+      { id: "haaland", name: "Erling Haaland", club: "MCI", pos: "FWD" },
+      { id: "palmer", name: "Cole Palmer", club: "CHE", pos: "MID" },
+      { id: "saka", name: "Bukayo Saka", club: "ARS", pos: "MID" },
+      { id: "isak", name: "Alexander Isak", club: "NEW", pos: "FWD" },
+      { id: "gabriel", name: "Gabriel Magalhães", club: "ARS", pos: "DEF" },
+      { id: "saliba", name: "William Saliba", club: "ARS", pos: "DEF" },
+      { id: "bruno", name: "Bruno Fernandes", club: "MUN", pos: "MID" }
+    ];
+
+    let lang = "ar";
+    let currentUser = null;
+    let selectedSquad = [];
+    let leagueSettings = { gameweek: 1, deadlineStatus: "open" };
+    let allManagers = [];
+
+    const i18n = {
+      ar: {
+        dir: "rtl",
+        toggle: "English",
+        tabAuth: "الحساب والدخول",
+        tabSquad: "تشكيلتي",
+        tabStandings: "الترتيب العام",
+        tabAdmin: "لوحة المشرف",
+        loginTitle: "تسجيل الدخول",
+        signupTitle: "إنشاء حساب لاعب جديد",
+        loginBtn: "دخول",
+        signupBtn: "إنشاء حساب",
+        logoutBtn: "خروج",
+        saveSquad: "حفظ التشكيلة",
+        standingsTitle: "جدول ترتيب الدوري (حتى 50 لاعباً)",
+        adminTitle: "لوحة تحكم المشرف",
+        gwPrefix: "الجولة الحالية: GW",
+        openMarket: "السوق مفتوح",
+        lockedMarket: "السوق مغلق"
+      },
+      en: {
+        dir: "ltr",
+        toggle: "العربية",
+        tabAuth: "Account & Login",
+        tabSquad: "My Squad",
+        tabStandings: "Standings",
+        tabAdmin: "Admin Panel",
+        loginTitle: "Sign In",
+        signupTitle: "Create Player Account",
+        loginBtn: "Sign In",
+        signupBtn: "Sign Up",
+        logoutBtn: "Logout",
+        saveSquad: "Save Squad",
+        standingsTitle: "League Standings (Up to 50 Players)",
+        adminTitle: "Admin Control Panel",
+        gwPrefix: "Current Gameweek: GW",
+        openMarket: "Market Open",
+        lockedMarket: "Market Locked"
+      }
+    };
+
+    function showMsg(elId, text, ok = true) {
+      const el = document.getElementById(elId);
+      el.innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${text}</div>`;
+    }
+
+    function applyLanguage() {
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.getElementById("langToggleBtn").textContent = t.toggle;
+      document.getElementById("tabAuthBtn").textContent = t.tabAuth;
+      document.getElementById("tabSquadBtn").textContent = t.tabSquad;
+      document.getElementById("tabStandingsBtn").textContent = t.tabStandings;
+      document.getElementById("tabAdminBtn").textContent = t.tabAdmin;
+      document.getElementById("loginTitle").textContent = t.loginTitle;
+      document.getElementById("signupTitle").textContent = t.signupTitle;
+      document.getElementById("loginBtn").textContent = t.loginBtn;
+      document.getElementById("signupBtn").textContent = t.signupBtn;
+      document.getElementById("logoutBtn").textContent = t.logoutBtn;
+      document.getElementById("saveSquadBtn").textContent = t.saveSquad;
+      document.getElementById("standingsTitle").textContent = t.standingsTitle;
+      document.getElementById("adminTitle").textContent = t.adminTitle;
+      renderStatusBar();
+    }
+
+    function renderStatusBar() {
+      const t = i18n[lang];
+      document.getElementById("gwLabel").textContent = `${t.gwPrefix}${leagueSettings.gameweek}`;
+      document.getElementById("deadlineBadge").textContent =
+        leagueSettings.deadlineStatus === "open" ? t.openMarket : t.lockedMarket;
+    }
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      lang = lang === "ar" ? "en" : "ar";
+      applyLanguage();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    function renderPlayersPool() {
+      const pool = document.getElementById("playersPool");
+      pool.innerHTML = "";
+      SAMPLE_PLAYERS.forEach((p) => {
+        const isSelected = selectedSquad.includes(p.id);
+        const div = document.createElement("div");
+        div.className = `player-item ${isSelected ? "selected" : ""}`;
+        div.innerHTML = `
+          <div>
+            <strong>${p.name}</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">${p.club} • ${p.pos}</div>
+          </div>
+          <button class="btn ${isSelected ? "btn-primary" : "btn-soft"}" type="button">
+            ${isSelected ? "✓" : "+"}
+          </button>
+        `;
+        div.querySelector("button").addEventListener("click", () => {
+          if (leagueSettings.deadlineStatus !== "open") {
+            showMsg("squadMsg", "السوق مغلق حالياً من المشرف.", false);
+            return;
+          }
+          if (isSelected) {
+            selectedSquad = selectedSquad.filter((id) => id !== p.id);
+          } else {
+            if (selectedSquad.length >= SQUAD_LIMIT) {
+              showMsg("squadMsg", `الحد الأقصى هو ${SQUAD_LIMIT} لاعبين.`, false);
+              return;
+            }
+            selectedSquad.push(p.id);
+          }
+          document.getElementById("selectedCountLabel").textContent =
+            `المحدد: ${selectedSquad.length} / ${SQUAD_LIMIT}`;
+          renderPlayersPool();
+        });
+        pool.appendChild(div);
+      });
+      document.getElementById("selectedCountLabel").textContent =
+        `المحدد: ${selectedSquad.length} / ${SQUAD_LIMIT}`;
+    }
+
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      const email = document.getElementById("signupEmail").value.trim();
+      const pass = document.getElementById("signupPassword").value;
+      const teamName = document.getElementById("teamNameInput").value.trim() || "New Team";
+      try {
+        const snap = await getDocs(collection(db, "managers"));
+        if (snap.size >= MAX_PLAYERS_IN_LEAGUE) {
+          showMsg("authMsg", "اكتمل العدد الأقصى للدوري (50 لاعباً).", false);
+          return;
+        }
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "managers", cred.user.uid), {
+          email,
+          teamName,
+          squad: [],
+          gwPoints: 0,
+          totalPoints: 0
+        });
+        showMsg("authMsg", "تم إنشاء الحساب وتسجيل الدخول بنجاح.", true);
+      } catch (err) {
+        showMsg("authMsg", err.message, false);
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showMsg("authMsg", "تم تسجيل الدخول بنجاح.", true);
+      } catch (err) {
+        showMsg("authMsg", err.message, false);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    document.getElementById("saveSquadBtn").addEventListener("click", async () => {
+      if (!currentUser) {
+        showMsg("squadMsg", "سجّل دخولك أولاً لحفظ التشكيلة.", false);
+        return;
+      }
+      if (leagueSettings.deadlineStatus !== "open") {
+        showMsg("squadMsg", "السوق مغلق حالياً.", false);
+        return;
+      }
+      try {
+        await setDoc(doc(db, "managers", currentUser.uid), { squad: selectedSquad }, { merge: true });
+        showMsg("squadMsg", "تم حفظ التشكيلة في Firestore بنجاح.", true);
+      } catch (err) {
+        showMsg("squadMsg", err.message, false);
+      }
+    });
+
+    document.getElementById("saveAdminSettingsBtn").addEventListener("click", async () => {
+      const gw = Number(document.getElementById("adminGwInput").value) || 1;
+      const deadlineStatus = document.getElementById("adminDeadlineSelect").value;
+      try {
+        await setDoc(doc(db, "league", "settings"), { gameweek: gw, deadlineStatus }, { merge: true });
+        showMsg("adminMsg", "تم تحديث إعدادات الجولة.", true);
+      } catch (err) {
+        showMsg("adminMsg", err.message, false);
+      }
+    });
+
+    function renderStandingsAndAdmin() {
+      const sorted = [...allManagers].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+      const tbody = document.getElementById("standingsBody");
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="4">لا يوجد لاعبون مسجلون بعد.</td></tr>`;
+      } else {
+        tbody.innerHTML = sorted
+          .map(
+            (m, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${m.teamName || m.email}</strong></td>
+              <td>${m.gwPoints || 0}</td>
+              <td><strong>${m.totalPoints || 0}</strong></td>
+            </tr>`
+          )
+          .join("");
+      }
+
+      const adminBody = document.getElementById("adminUsersBody");
+      adminBody.innerHTML = sorted
+        .map(
+          (m) => `
+          <tr>
+            <td>${m.teamName || m.email}</td>
+            <td><input type="number" id="gw-${m.id}" value="${m.gwPoints || 0}" style="width:80px;padding:6px;" /></td>
+            <td><input type="number" id="tot-${m.id}" value="${m.totalPoints || 0}" style="width:90px;padding:6px;" /></td>
+            <td><button class="btn btn-soft" data-uid="${m.id}" type="button">حفظ</button></td>
+          </tr>`
+        )
+        .join("");
+
+      adminBody.querySelectorAll("button[data-uid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.uid;
+          const gwPts = Number(document.getElementById(`gw-${uid}`).value) || 0;
+          const totPts = Number(document.getElementById(`tot-${uid}`).value) || 0;
+          await updateDoc(doc(db, "managers", uid), { gwPoints: gwPts, totalPoints: totPts });
+          showMsg("adminMsg", "تم تحديث نقاط اللاعب.", true);
+        });
+      });
+    }
+
+    onSnapshot(doc(db, "league", "settings"), (snap) => {
+      if (snap.exists()) {
+        leagueSettings = { ...leagueSettings, ...snap.data() };
+        document.getElementById("adminGwInput").value = leagueSettings.gameweek;
+        document.getElementById("adminDeadlineSelect").value = leagueSettings.deadlineStatus;
+        renderStatusBar();
+      }
+      document.getElementById("syncStatus").textContent = "متصل بـ Firestore (me-central1)";
+    });
+
+    onSnapshot(collection(db, "managers"), (snap) => {
+      allManagers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (currentUser) {
+        const mine = allManagers.find((m) => m.id === currentUser.uid);
+        if (mine && Array.isArray(mine.squad)) {
+          selectedSquad = mine.squad;
+          renderPlayersPool();
+        }
+      }
+      renderStandingsAndAdmin();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const badge = document.getElementById("userBadge");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (user) {
+        badge.textContent = user.email;
+        logoutBtn.classList.remove("hidden");
+        const myDoc = await getDoc(doc(db, "managers", user.uid));
+        if (myDoc.exists()) {
+          selectedSquad = myDoc.data().squad || [];
+        }
+      } else {
+        badge.textContent = lang === "ar" ? "غير مسجل" : "Guest";
+        logoutBtn.classList.add("hidden");
+        selectedSquad = [];
+      }
+      renderPlayersPool();
+    });
+
+    applyLanguage();
+    renderPlayersPool();
+  </script>
+</body>
+</html>
